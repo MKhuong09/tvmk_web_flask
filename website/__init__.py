@@ -78,6 +78,7 @@ def create_app():
 
     # 3. Đăng ký các Blueprints
     from .auth import auth
+    
     from .admin_views import admin_views
     from .client_views import client_views
     from .client_request import client_request

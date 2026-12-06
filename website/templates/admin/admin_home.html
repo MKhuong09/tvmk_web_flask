@@ -206,31 +206,810 @@
         box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
         padding: 24px;
     }
+
+    /* ===== lịch trực Trong Tuần — board ngang / dọc ===== */
+    .week-schedule-block.board-disabled {
+        opacity: 0.4;
+        pointer-events: none;
+        /* Blocks all clicks, drags, and interactions */
+        filter: grayscale(50%);
+        user-select: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .schedule-section-title {
+        font-size: 1rem;
+        color: #1a202c;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .schedule-hint {
+        font-size: 0.8rem;
+        color: #a0aec0;
+        margin-bottom: 14px;
+        min-height: 18px;
+    }
+
+    .schedule-hint i {
+        color: #3b82f6;
+        margin-right: 4px;
+    }
+
+    .schedule-hint.is-active {
+        color: #2b6cb0;
+        font-weight: 600;
+    }
+
+    .schedule-hint .cancel-link {
+        margin-left: 8px;
+        color: #e53e3e;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: underline;
+    }
+
+    .schedule-board {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        overflow-x: auto;
+    }
+
+    /* Outer container: a soft panel, so the white week cards inside stand out */
+    .schedule-dashboard-card {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    /* Main header */
+    .schedule-dashboard-head {
+        padding-bottom: 16px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #dbe3ec;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .schedule-section-title {
+        color: #1e293b;
+        font-size: 1.4rem;
+        letter-spacing: -0.2px;
+    }
+
+    .schedule-section-title i {
+        color: #3b82f6;
+        vertical-align: -2px;
+    }
+
+    /* Hint as a callout */
+    .schedule-hint {
+        display: inline-flex;
+        align-self: flex-start;
+        font-size: 0.875rem;
+        color: #1e40af;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        padding: 6px 12px;
+    }
+
+    .schedule-hint i {
+        font-size: 1.1rem;
+        color: #2563eb;
+    }
+
+    /* Divider between the weeks on the new background */
+    .schedule-dashboard-card .week-divider {
+        border-top-color: #cbd5e1;
+    }
+
+    /* The board area was light gray, make it white-ish inside the cards */
+    .schedule-dashboard-card .schedule-board-wrapper {
+        background: #f8fafc;
+    }
+
+    .day-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        padding: 16px;
+        flex: 1 1 0;
+        min-width: 200px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+    }
+
+    .day-card:hover {
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Today */
+    .day-card.is-today {
+        border-color: #22c55e;
+        box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+    }
+
+    /* Valid drop target */
+    .day-card.drop-target {
+        border: 2px dashed #3b82f6;
+        background: #f0f7ff;
+        cursor: pointer;
+    }
+
+    .day-card.drop-target:hover {
+        background: #e0efff;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Day off: soft red, readable, clearly disabled */
+    .day-card.off-day {
+        background: repeating-linear-gradient(135deg, #fef2f2, #fef2f2 10px, #fee2e2 10px, #fee2e2 20px);
+        border-color: #f87171;
+    }
+
+    .day-card.off-day:hover {
+        background: repeating-linear-gradient(135deg, #fecaca, #fecaca 10px, #fca5a5 10px, #fca5a5 20px);
+        border-color: #ef4444;
+    }
+
+    .day-card.off-day .day-add-btn {
+        opacity: 0.35;
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+
+    .day-card.off-day .staff-,
+    .day-card.drop-target .staff-box {
+        opacity: 0.85;
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+
+    /* Header */
+    .day-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    .day-head-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .day-sublabel {
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #475569;
+        /* was #a0aec0: too faint */
+        background: #f1f5f9;
+    }
+
+    .day-sublabel.cur-day {
+        color: #fff;
+        background: #16a34a;
+    }
+
+    .day-head-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .day-icon {
+        font-size: 1.3rem;
+        color: #64748b;
+    }
+
+    .day-add-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #bfdbfe;
+        background: #eff6ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1.1rem;
+        transition: background-color .12s ease, border-color .12s ease, transform .12s ease;
+    }
+
+    .day-add-btn:hover {
+        background: #dbeafe;
+        border-color: #3b82f6;
+    }
+
+    .day-add-btn:active {
+        transform: scale(0.95);
+    }
+
+    .day-add-btn:focus-visible {
+        outline: 2px solid #3b82f6;
+        outline-offset: 2px;
+    }
+
+    /* Count */
+    .day-count-row {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+    }
+
+    .day-count {
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: 1;
+        color: #000000;
+        opacity: 0.5;
+    }
+
+    .day-count-label {
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+
+    /* Staff list spacing */
+    .staff-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .staff-box {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 8px 10px;
+        cursor: pointer;
+        list-style: none;
+        transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
+    }
+
+    .staff-box:hover {
+        background: #f8fafc;
+        border-color: #bfdbfe;
+        border-left-color: #3b82f6;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Selected staff member (waiting for a target day) */
+    .staff-box.selected {
+        background: #eff6ff;
+        border-color: #3b82f6;
+        border-left-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    /* Name row */
+    .staff-row {
+        min-width: 0;
+    }
+
+    .staff-name {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1e293b;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Avatar */
+    .avatar-dot {
+        flex: 0 0 auto;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #1d4ed8;
+        background: #dbeafe;
+    }
+
+    .staff-box.selected .avatar-dot {
+        color: #fff;
+        background: #2563eb;
+    }
+
+    /* Remove button: faint until you hover the row */
+    .remove-x {
+        flex: 0 0 auto;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        color: #94a3b8;
+        opacity: 0.6;
+        transition: background-color .12s ease, color .12s ease, opacity .12s ease;
+    }
+
+    .staff-box:hover .remove-x {
+        opacity: 1;
+    }
+
+    .remove-x:hover {
+        color: #fff;
+        background: #ef4444;
+    }
+
+    /* Status line under the name */
+    .staff-status {
+        padding-left: 36px;
+        /* lines up under the name, past the avatar */
+        font-size: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .empty-note {
+        font-size: 0.8rem;
+        color: #a0aec0;
+        font-style: italic;
+        padding: 6px 2px;
+    }
+
+    /* Add-person panel that opens under a day when "+" is clicked */
+    .add-panel {
+        margin-top: 10px;
+        border-top: 1px dashed #e2e8f0;
+        padding-top: 10px;
+        display: none;
+    }
+
+    .add-panel.open {
+        display: block;
+    }
+
+    .add-panel .add-chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .add-chip {
+        font-size: 0.78rem;
+        color: #2d3748;
+        background: #eef2f7;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 4px 10px;
+        cursor: pointer;
+    }
+
+    .add-chip:hover {
+        background: #ebf4ff;
+        border-color: #3b82f6;
+    }
+
+    .add-input-row {
+        display: flex;
+        gap: 6px;
+    }
+
+    .add-input-row input {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.8rem;
+        padding: 5px 8px;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+    }
+
+    .add-input-row button {
+        font-size: 0.78rem;
+        padding: 5px 10px;
+        border: none;
+        border-radius: 4px;
+        background: #3b82f6;
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .add-input-row button:hover {
+        background: #2b6cb0;
+    }
+
+    /* Mobile: xếp dọc, full width */
+    @media (max-width: 768px) {
+        .schedule-board {
+            flex-direction: column;
+            overflow-x: visible;
+        }
+
+        .day-card {
+            min-width: 0;
+            width: 100%;
+        }
+    }
+
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .modal-content {
+        background: #ffffff;
+        padding: 24px;
+        border-radius: 8px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        text-align: center;
+    }
+
+    .modal-content h3 {
+        margin-top: 0;
+        margin-bottom: 12px;
+        font-size: 1.25rem;
+    }
+
+    .modal-content p {
+        color: #555;
+        margin-bottom: 20px;
+    }
+
+    .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .btn-secondary {
+        background-color: #e0e0e0;
+        color: #333;
+    }
+
+    .btn-secondary:hover {
+        background-color: #d0d0d0;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+        color: #ffffff;
+    }
+
+    .btn-danger:hover {
+        background-color: #c82333;
+    }
+
+    /* Modal Overlays & Content */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .modal-content-lg {
+        background: #ffffff;
+        padding: 20px 24px;
+        border-radius: 8px;
+        width: 100%;
+        max-width: 480px;
+        max-height: 80vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: #333;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #888;
+    }
+
+    .close-btn:hover {
+        color: #000;
+    }
+
+    /* Search Bar */
+    .search-box {
+        margin-bottom: 12px;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        box-sizing: border-box;
+    }
+
+    /* User List Scrollable Area */
+    .user-list {
+        flex: 1;
+        overflow-y: auto;
+        max-height: 320px;
+        border: 1px solid #eee;
+        border-radius: 6px;
+        margin-bottom: 16px;
+    }
+
+    .user-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+
+    .user-item:last-child {
+        border-bottom: none;
+    }
+
+    .user-item:hover {
+        background-color: #f5f8ff;
+    }
+
+    .user-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .user-name {
+        font-weight: 600;
+        color: #222;
+        font-size: 0.95rem;
+    }
+
+    .user-meta {
+        font-size: 0.8rem;
+        color: #777;
+    }
+
+    .add-action-badge {
+        font-size: 0.85rem;
+        color: #007bff;
+        font-weight: 500;
+    }
+
+    /* Modal Buttons */
+    .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .btn-secondary {
+        background-color: #e0e0e0;
+        color: #333;
+    }
+
+    .btn-secondary:hover {
+        background-color: #d0d0d0;
+    }
 </style>
 
-<!-- TIÊU ĐỀ TRANG VÀ NÚT BẤM -->
+<!-- TIÊU ĐỀ TRANG VÀ NÚT TẠO LỊCH -->
 <div class="page-header-container">
-    <div>
+    <div class="d-flex align-items-center gap-2">
         <h2 class="page-title">Thống kê</h2>
-        <p class="page-subtitle">Tổng hợp quân số, tình hình đăng ký và phân bổ ca trực Ban CHQS</p>
+        <span class="page-subtitle">(Tổng hợp quân số, tình hình đăng ký và phân bổ ca trực Ban CHQS)</span>
     </div>
-
     <div>
-        <button type="button" class="btn-generate-schedule" id="openScheduleModalBtn">
-            <i class="mdi mdi-calendar-clock"></i> Generate Weekend Schedule
-        </button>
         <button type="button" class="btn-auth-email" id="btnOpenAuthModal" onclick="openAuthModal()">
             📧 Cấp phép Email Đăng ký
         </button>
     </div>
 </div>
+<!-- ===== SECTION LỊCH TRỰC (2 TUẦN) ===== -->
+<section class="schedule-dashboard-card">
 
-<!-- 3 THẺ METRICS -->
+    <!-- Header Section chính -->
+    <div class="schedule-dashboard-head d-flex align-items-center justify-content-between">
+        <div class="d-flex flex-column gap-2">
+            <h2 class="schedule-section-title m-0 h4 fw-bold">
+                <i class="mdi mdi-calendar-clock me-2"></i>Quản Lý Lịch Trực
+            </h2>
+            <div class="schedule-hint d-flex align-items-center gap-2" id="scheduleHint">
+                <i class="mdi mdi-cursor-default-click-outline"></i>
+                <span>Bấm chọn một người, rồi bấm vào ngày muốn chuyển tới.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TUẦN HIỆN TẠI ===== -->
+    <div class="week-schedule-block week-current mb-4">
+        <div class="week-header d-flex justify-content-between align-items-center mb-3">
+            <h3 class="week-title h5 m-0 fw-bold d-flex align-items-center gap-2">
+                <span class="badge week-badge bg-primary">
+                    Tuần {{ current_schedule.week }} Năm {{ current_schedule.year if current_schedule else 0 }}
+                </span>
+                <span class="week-title-text">Lịch Trực Tuần Hiện Tại</span>
+            </h3>
+
+            <!-- Nút Tạo lại lịch (Chỉ hiển thị khi đã có ít nhất 1 tuần) -->
+            {% if current_schedule %}
+            <div class="mr-auto d-flex gap-2">
+                <button type="button" class="btn btn-outline-danger btn-sm week-regen-btn"
+                    onclick="regenerateSchedule('scheduleBoardCurrent')">
+                    <i class="mdi mdi-refresh me-1"></i> Tạo lại lịch
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="schedule-board-wrapper">
+            <div class="schedule-board" id="scheduleBoardCurrent"></div>
+        </div>
+    </div>
+
+    <!-- HÀNG PHÂN CÁCH (Chỉ hiện khi đã có tuần hiện tại) -->
+    {% if current_schedule %}
+    <hr class="week-divider" />
+
+    <!-- ===== TUẦN KẾ TIẾP ===== -->
+    <div class="week-schedule-block week-next">
+        <div class="week-header d-flex justify-content-between align-items-center mb-3">
+            <h3 class="week-title h5 m-0 fw-bold d-flex align-items-center gap-2">
+                <span class="badge week-badge bg-secondary">
+                    Tuần {{ next_schedule.week }} Năm {{ next_schedule.year if next_schedule else 0 }}
+                </span>
+                <span class="week-title-text">Lịch Trực Tuần Tiếp Theo</span>
+            </h3>
+            {% if current_schedule %}
+            <div class="mr-auto d-flex gap-2">
+                <button type="button" class="btn btn-outline-danger btn-sm week-regen-btn"
+                    onclick="regenerateSchedule('scheduleBoardNext')">
+                    <i class="mdi mdi-refresh me-1"></i> Tạo lại lịch
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="schedule-board-wrapper">
+            <div class="schedule-board" id="scheduleBoardNext"></div>
+        </div>
+    </div>
+    {% endif %}
+
+</section>
+
+
+<!-- ===== NÚT TẠO LỊCH ĐỘNG DỰA TRÊN TRẠNG THÁI ===== -->
+{% if not current_schedule %}
+<!-- TH 1: Chưa có tuần hiện tại -> Cho phép tạo Tuần Hiện Tại -->
+<div class="d-flex justify-content-center align-items-center m-4">
+    <button type="button" class="btn-generate-schedule" id="openScheduleModalBtn" onclick="openCreateModal('current')">
+        <i class="mdi mdi-calendar-plus me-1"></i> Tạo lịch cho tuần này
+    </button>
+</div>
+{% elif current_schedule and not next_schedule %}
+<!-- TH 2: Đã có tuần hiện tại, CHƯA có tuần kế tiếp -> Cho phép tạo Tuần Kế Tiếp -->
+<div class="d-flex justify-content-center align-items-center m-4">
+    <button type="button" class="btn-generate-schedule" id="openScheduleModalBtn" onclick="openCreateModal('next')">
+        <i class="mdi mdi-calendar-clock me-1"></i> Tạo lịch cho tuần kế tiếp
+    </button>
+</div>
+{% endif %}
+<!-- TH 3: Đã có đủ cả 2 tuần (schedule và next_schedule) -> Nút bấm tự động ẩn hoàn toàn -->
+
+
+<!-- MODAL CẤU HÌNH XẾP LỊCH -->
+<div id="scheduleModal" class="schedule-modal" style="display: none;">
+    <div class="schedule-modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+            <h3 id="modalTitle" style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #0f172a;">Thông số sắp
+                xếp lịch</h3>
+            <button type="button" id="closeScheduleModalBtn" onclick="closeScheduleModal()"
+                style="border:none; background:none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+        </div>
+
+        <form action="{{ url_for('admin_views.generate_schedule') if url_for else '#' }}" method="POST"
+            id="generateScheduleForm">
+
+            <!-- Hidden input để gửi target week type ('current' hoặc 'next') về backend -->
+            <input type="hidden" id="target_week_type" name="target_week_type" value="current">
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: #334155;">
+                    Số ngày trực
+                </label>
+                <input type="number" id="num_days" name="num_days" min="1" max="7" value="7"
+                    style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;"
+                    required>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: #334155;">
+                    Quân số tối đa trong 1 ngày
+                </label>
+                <input type="number" id="num_users_per_day" name="num_users_per_day" min="1" max="20" value="2"
+                    style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;"
+                    required>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn btn-secondary" onclick="closeScheduleModal()"
+                    style="border-radius: 6px; font-weight: 600;">Hủy</button>
+                <button type="submit" class="btn btn-primary"
+                    style="border-radius: 6px; font-weight: 600; background-color: #2563eb;">Tạo Lịch</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- 3 THẺ METRICS THEO ĐÚNG HÌNH 1 -->
 <div class="dashboard-metrics-grid">
+    <!-- Thẻ 1 -->
     <div class="metric-card">
         <div class="card-info">
             <h4>TỔNG SỐ DÂN QUÂN</h4>
-            <div class="metric-value" id="metric-total-people">{{ total_people if total_people is defined and total_people else 38 }}</div>
+            <div class="metric-value">{{ total_people if total_people is defined and total_people else 38 }}</div>
             <div class="metric-subtext text-emerald">
                 <i class="mdi mdi-check"></i> Đạt 100% biên chế
             </div>
@@ -240,6 +1019,7 @@
         </div>
     </div>
 
+    <!-- Thẻ 2 -->
     <div class="metric-card">
         <div class="card-info">
             <h4>TOTAL</h4>
@@ -253,10 +1033,11 @@
         </div>
     </div>
 
+    <!-- Thẻ 3 -->
     <div class="metric-card">
         <div class="card-info">
-            <h4>LỊCH LÀM TRONG TUẦN</h4>
-            <div class="metric-value">{{ week_schedule if week_schedule is defined and week_schedule else 28 }}</div>
+            <h4>LỊCH TRỰC TRONG TUẦN</h4>
+            <div class="metric-value">{{ schedule.week_number if schedule is defined and schedule else 28 }}</div>
             <div class="metric-subtext text-emerald">
                 <i class="mdi mdi-shield-check-outline"></i> 4 ca / ngày x 7 ngày
             </div>
@@ -311,32 +1092,53 @@
                 <h3>Biểu đồ Phân Bổ Ca Trực Trong Tuần</h3>
                 <p>Số lượng lượt trực ca Sáng, Chiều và Tuần tra Đêm từ Thứ 2 đến Chủ Nhật</p>
             </div>
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <span class="legend-bullet" style="background-color: #3b82f6;"></span>
+                    <span>Sáng</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-bullet" style="background-color: #60a5fa;"></span>
+                    <span>Chiều</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-bullet" style="background-color: #f59e0b;"></span>
+                    <span>Đêm</span>
+                </div>
+            </div>
         </div>
         <div style="position: relative; height: 260px; width: 100%;">
             <canvas id="shiftsBarChart"></canvas>
         </div>
     </div>
 
+    <!-- CỘT PHẢI: TỈ LỆ NGƯỜI ĐĂNG KÝ (DONUT CHART + BẢNG) -->
     <div class="chart-panel">
         <div class="chart-header">
             <div class="chart-title-group">
-                <h3>Số Người Đăng Ký <span id="current-live-time" style="font-size: 0.85rem; font-weight: 500; color: #64748b;"></span></h3>
+                <h3>Số Người Đăng Ký <span id="current-live-time"
+                        style="font-size: 0.85rem; font-weight: 500; color: #64748b;"></span></h3>
                 <p>Tỉ lệ đăng ký ca trực tuần hiện tại</p>
             </div>
         </div>
-        
+
+        <!-- DONUT CHART -->
         <div style="position: relative; height: 160px; display: flex; justify-content: center; align-items: center;">
             <canvas id="registrationPieChart"></canvas>
         </div>
 
+        <!-- BẢNG TỔNG HỢP SỐ LIỆU -->
         <table class="status-summary-table">
             <tr>
                 <td>Đã đăng ký</td>
-                <td id="metric-registered" style="color: #10b981 !important;">{{ registered if registered is defined and registered else 32 }}</td>
+                <td style="color: #10b981 !important;">{{ registered_count if registered_count is defined and
+                    registered_count else 0}}
+                </td>
             </tr>
             <tr>
                 <td>Chưa đăng ký</td>
-                <td id="metric-not-registered" style="color: #ef4444 !important;">{{ not_registered if not_registered is defined and not_registered else 6 }}</td>
+                <td style="color: #ef4444 !important;">{{ unregistered_count if unregistered_count is
+                    defined and unregistered_count else 0}}</td>
             </tr>
         </table>
     </div>
@@ -698,6 +1500,40 @@
     });
 
     // Cập nhật đồng hồ Real-time
+<!-- Confirmation Remove Modal -->
+<div id="confirm-remove-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+        <h3>Xác nhận xóa</h3>
+        <p id="confirm-remove-message">Bạn có chắc chắn muốn xóa dân quân này khỏi lịch trực?</p>
+        <div class="modal-actions">
+            <button id="cancel-remove-btn" class="btn btn-secondary">Hủy</button>
+            <button id="confirm-remove-btn" class="btn btn-danger">Xóa</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const dayKeyMap = {
+        1: 'monday',
+        2: 'tuesday',
+        3: 'wednesday',
+        4: 'thursday',
+        5: 'friday',
+        6: 'saturday',
+        7: 'sunday'
+    };
+    const registrations = {{ registrations | tojson }};
+    const users = {{ users | tojson }};
+    // Dữ liệu lịch tuần lấy từ backend (Flask truyền qua context, biến `weekly_schedule`).
+    // Mỗi phần tử: { day, label, icon, staff: [...], weekend: true/false }
+    let currentSchedule = {{ current_schedule | tojson }};
+    let nextSchedule = {{ next_schedule | tojson }};
+    // Người đang được chọn để chuyển ngày: { day, name } hoặc null
+    let selected = null;
+    let activeSourceContainer = null;
+    // 1. ĐỒNG HỒ THỜI GIAN THỰC
     function updateRealTimeClock() {
         const now = new Date();
         const day = String(now.getDate()).padStart(2, '0');
@@ -714,7 +1550,100 @@
     updateRealTimeClock();
     setInterval(updateRealTimeClock, 1000);
 
-    // --- CÁC HÀM XỬ LÝ MODAL TẠO LỊCH ---
+    // 2. KHỞI TẠO BIỂU ĐỒ CỘT (SHIFTS BAR CHART)
+    const barCtx = document.getElementById('shiftsBarChart');
+    if (barCtx) {
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'],
+                datasets: [
+                    {
+                        label: 'Sáng',
+                        data: [6, 6, 7, 6, 8, 8, 8],
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 4,
+                        barPercentage: 0.7,
+                        categoryPercentage: 0.8
+                    },
+                    {
+                        label: 'Chiều',
+                        data: [5, 5, 6, 5, 7, 7, 7],
+                        backgroundColor: '#60a5fa',
+                        borderRadius: 4,
+                        barPercentage: 0.7,
+                        categoryPercentage: 0.8
+                    },
+                    {
+                        label: 'Đêm',
+                        data: [4, 4, 4, 4, 6, 6, 6],
+                        backgroundColor: '#f59e0b',
+                        borderRadius: 4,
+                        barPercentage: 0.7,
+                        categoryPercentage: 0.8
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 8,
+                        ticks: { stepSize: 2 },
+                        grid: { color: '#f1f5f9' }
+                    }
+                }
+            }
+        });
+    }
+
+    // 3. KHỞI TẠO BIỂU ĐỒ TRÒN (REGISTRATION DONUT CHART)
+    const regValue = Number("{{ registered_count if registered_count is defined and registered_count else 0 }}");
+    const notRegValue = Number("{{ unregistered_count if unregistered_count is defined and unregistered_count else 0 }}");
+
+    const pieCtx = document.getElementById('registrationPieChart');
+    if (pieCtx) {
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Đã đăng ký', 'Chưa đăng ký'],
+                datasets: [{
+                    data: [regValue, notRegValue],
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '72%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                }
+            }
+        });
+    }
+
+    // 4. MODAL GENERATE SCHEDULE
     const scheduleModal = document.getElementById('scheduleModal');
     const openBtn = document.getElementById('openScheduleModalBtn');
     const closeBtn = document.getElementById('closeScheduleModalBtn');
@@ -732,10 +1661,1003 @@
         });
     }
 
+    function getCurrentDayNum() {
+        const todayIndex = new Date().getDay();
+        return todayIndex === 0 ? 7 : todayIndex;
+    }
+
+    function getCurrentWeekNum() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+        const year = d.getFullYear();
+        const week1 = new Date(year, 0, 4);
+        return 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+    }
+
     function handleGenerateSchedule(e) {
         if (e && e.preventDefault) e.preventDefault();
         closeModal();
-        alert('Đã chạy thuật toán xếp lịch trực thành công!');
+        alert('Đã chạy thuật toán xếp lịch trực cuối tuần thành công!');
     }
+
+
+    function initials(name) {
+        return name.trim().slice(0, 2).toUpperCase();
+    }
+
+    // Open Modal with correct target week context ('current' vs 'next')
+    function openCreateModal(targetType) {
+        const modal = document.getElementById('scheduleModal');
+        const targetInput = document.getElementById('target_week_type');
+        const titleEl = document.getElementById('modalTitle');
+
+        if (targetInput) targetInput.value = targetType;
+        if (titleEl) {
+            titleEl.textContent = targetType === 'next'
+                ? 'Cấu hình lịch trực Tuần Kế Tiếp'
+                : 'Cấu hình lịch trực Tuần Hiện Tại';
+        }
+
+        if (modal) modal.style.display = 'flex';
+    }
+
+    function closeScheduleModal() {
+        const modal = document.getElementById('scheduleModal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    // Safely render both boards on load
+    function renderAllBoards() {
+        // 1. Render current week if present, else show placeholder inside current board
+
+        if (typeof currentSchedule !== 'undefined' && currentSchedule && currentSchedule.daily_schedule) {
+            renderBoard('scheduleBoardCurrent');
+        } else {
+            const curBoard = document.getElementById('scheduleBoardCurrent');
+            if (curBoard) {
+                curBoard.innerHTML = `
+                    <div class="text-center text-muted p-4 border rounded bg-light w-100">
+                        <i class="mdi mdi-calendar-remove fs-3 d-block mb-1"></i>
+                        Chưa có lịch trực cho tuần hiện tại. Bấm nút bên dưới để tạo lịch.
+                    </div>
+                `;
+            }
+        }
+
+        // 2. Render next week if present
+        if (typeof next_schedule !== 'undefined' && next_schedule && next_schedule.daily_schedule) {
+            renderBoard('scheduleBoardNext');
+        } else {
+            const nextBoard = document.getElementById('scheduleBoardNext');
+            if (nextBoard) {
+                nextBoard.innerHTML = `
+                    <div class="text-center text-muted p-4 border rounded bg-light w-100">
+                        <i class="mdi mdi-calendar-blank-outline fs-3 d-block mb-1"></i>
+                        Chưa tạo lịch cho tuần kế tiếp.
+                    </div>
+                `;
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAllBoards);
+
+    function findDay(schedule, day) {
+        const key = dayKeyMap[day] || String(day).toLowerCase();
+
+        // Return array of assigned staff for that day, or [] if empty/not found
+        return (schedule && schedule.daily_schedule && schedule.daily_schedule[key]) || [];
+    }
+
+    function getStatusReg(userReg) {
+        if (userReg === 0) return { id: 0, text: "Chưa đăng ký" }
+        if (userReg === 1) return { id: 1, text: "Chưa duyệt" }
+        if (userReg === 2) return { id: 2, text: "Đã duyệt" }
+    }
+
+    function isOffDay(selectedDays, day) {
+        return selectedDays.includes(dayNum)
+    }
+
+    function isWorkingDay(status, selectedDays, day) {
+        return selectedDays.includes(dayNum)
+    }
+
+    function renderStatusBadge(status, selectedDays, day) {
+        const config = {
+            0: { color: 'danger', icon: 'mdi-close-circle' },
+            1: { color: 'warning', icon: 'mdi-alert' },
+            2: { color: 'success', icon: 'mdi-check-circle' }
+        };
+
+        const dayNum = Number(day);
+        const isConflict = selectedDays.includes(dayNum) && status.id == 2
+        const currentConfig = config[status.id];
+
+        return `
+            <span class="d-flex align-items-center badge bg-${currentConfig.color}-subtle text-${currentConfig.color} border border-${currentConfig.color}-subtle">
+                    <i class="mdi ${currentConfig.icon} text-${currentConfig.color} fs-6"></i>&nbsp; ${status.text}
+                ${isConflict ? '<span class="text-danger" style="font-size: 0.6rem; font-weight: 600;">&nbsp; (Ngày nghỉ)</span>' : ''}
+                </span>
+        `;
+    }
+
+    function staffBoxHtml(day, week, year, user, containerId) {
+        const schedule = getScheduleFromContainerId(containerId);
+        const name = user.full_name || user.user_name || user;
+        const isSelected = selected && selected.day === day && selected.userId === user.id;
+
+        const userReg = registrations?.find(r => r.user_id === user.id && r.week === week && r.year === year);
+        const tmpReg = userReg ? (userReg?.is_accepted ? 2 : 1) : 0;
+        const status = getStatusReg(tmpReg);
+
+        // Check if day is in user's selected_days (rest days, stored as 1-7 integers)
+        const selectedDays = userReg?.selected_days || [];
+
+        return `
+            <li class="d-flex flex-column staff-box${isSelected ? ' selected' : ''}"
+                onclick="onStaffClick(event, ${day}, ${schedule.week}, ${schedule.year}, '${user.id}', [${userReg?.selected_days}], '${containerId}')">
+                <div
+                class="d-flex align-items-center gap-2 staff-row"
+                data-name="${name}">
+                    <span class="avatar-dot">${initials(name)}</span>
+                    <span class="staff-name">${name}</span>
+                    <i class="mdi mdi-close remove-x" onclick="onRemoveClick(event, ${day}, '${user.id}', '${containerId}')" title="Xoá khỏi ngày này"></i>
+                </div>
+                <div class="d-flex align-items-center gap-2 mt-1 staff-status">
+                    ${renderStatusBadge(status, selectedDays, day)}
+                </div>
+            </li>`;
+    }
+
+    const DAYS_CONFIG = [
+        { day: 1, label: 'Thứ Hai', icon: 'mdi-calendar-today', weekend: false },
+        { day: 2, label: 'Thứ Ba', icon: 'mdi-calendar-today', weekend: false },
+        { day: 3, label: 'Thứ Tư', icon: 'mdi-calendar-today', weekend: false },
+        { day: 4, label: 'Thứ Năm', icon: 'mdi-calendar-today', weekend: false },
+        { day: 5, label: 'Thứ Sáu', icon: 'mdi-calendar-today', weekend: false },
+        { day: 6, label: 'Thứ Bảy', icon: 'mdi-calendar-weekend', weekend: true },
+        { day: 7, label: 'Chủ Nhật', icon: 'mdi-calendar-weekend', weekend: true },
+    ];
+
+    function renderBoard(containerId) {
+        const board = document.getElementById(containerId);
+        const schedule = getScheduleFromContainerId(containerId)
+
+        if (!board || !schedule) return;
+
+        board.innerHTML = '';
+
+        // 1. Safe check if scheduleData or its daily_schedule is missing/empty
+
+        if (!schedule || !schedule.daily_schedule || Object.keys(schedule.daily_schedule).length === 0) {
+            board.innerHTML = `
+                <div style="text-align: center; padding: 40px; border: 1px dashed #ccc; border-radius: 8px; width: 100%;">
+                    <p style="font-size: 16px; color: #666; margin: 0;">
+                        📅 Chưa có dữ liệu lịch trực cho tuần này.
+                    </p>
+                </div>
+            `;
+            return;
+        }
+
+        // 2. Render each day column
+        DAYS_CONFIG.forEach(d => {
+            const key = dayKeyMap[d.day] || String(d.day).toLowerCase();
+            const staff = schedule.daily_schedule[key] || [];
+
+            const col = document.createElement('div');
+            col.className = 'day-card';
+            col.dataset.day = d.day;
+
+            if (typeof selected !== 'undefined' && selected && selected.day != d.day) {
+                col.classList.add('drop-target');
+            }
+
+            // Pass containerId/week context if onDayClick needs to differentiate between weeks
+            col.onclick = (e) => onDayClick(e, d, containerId);
+
+            col.innerHTML = `
+            <div class="day-head">
+                <div class="day-sublabel ${d.day === getCurrentDayNum() && schedule.week === getCurrentWeekNum() ? 'cur-day' : ''}">${d.label}</div>
+                <div class="day-head-right">
+                    <div class="day-icon"><i class="mdi ${d.icon}"></i></div>
+                    <div class="day-add-btn" title="Thêm người cho ngày này" onclick="openUserSelectModal(${d.day}, '${containerId}')">
+                        <i class="mdi mdi-plus"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="day-count" data-count="${d.day}">Số lượng: ${staff.length}</div>
+            <ul class="staff-list" data-day="${d.day}"></ul>
+            <div class="add-panel" id="add-panel-${d.day}"></div>
+        <!-- User Selection Modal -->
+                <div id="user-select-modal-${containerId}" class="modal-overlay" style="display: none;">
+                <div class="modal-content modal-content-lg">
+                    <div class="modal-header">
+                    <h3 id="user-select-modal-title">Chọn dân quân vào lịch</h3>
+                    <button type="button" class="close-btn" onclick="closeUserSelectModal('${containerId}')">&times;</button>
+                    </div>
+                    
+
+                    <!-- User List Container -->
+                    <div id="user-list-container-${containerId}" class="user-list">
+                    <!-- User items will be rendered dynamically -->
+                    </div>
+                
+                    <div class="modal-actions">
+                        <button
+                        type="button"
+                        id="user-modal-submit-btn-${containerId}"
+                        class="btn btn-primary"
+                        onclick="handleBatchAddUsers('${containerId}')"
+                        disabled
+                    >
+                        Thêm
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="closeUserSelectModal('${containerId}')">Hủy</button>
+                    </div>
+                </div>
+                </div>
+                <!-- Regenerate User Selection Modal -->
+                
+                <div id="generate-user-select-modal-${containerId}" class="modal-overlay" style="display: none;">
+                    <div class="modal-content modal-content-lg">
+                        <div class="modal-header">
+                            <h3 id="user-select-modal-title">Chọn dân quân vào lịch</h3>
+                            <button type="button" class="close-btn" onclick="closeGenerateUserSelectModal('${containerId}')">&times;</button>
+                        </div>
+                    
+                        <!-- User List Container -->
+                        <div id="generate-user-list-container-${containerId}" class="user-list">
+                            <!-- User items will be rendered dynamically -->
+                        </div>
+                        
+                        <div class="modal-actions">
+                            <button
+                                type="button"
+                                id="regenerate-modal-submit-btn-${containerId}"
+                                class="btn btn-primary"
+                                onclick="handleBatchAddUsersGenerate('${containerId}')"
+                            >
+                                Tạo lịch
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="closeGenerateUserSelectModal('${containerId}')">Hủy</button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                `;
+
+            board.appendChild(col);
+
+            const list = col.querySelector('.staff-list');
+            if (staff.length === 0) {
+                list.insertAdjacentHTML('beforeend', `<div class="empty-note">Chưa phân công</div>`);
+            } else {
+                staff.forEach(userId => {
+                    const targetUser = getUser(userId)
+                    list.insertAdjacentHTML('beforeend', staffBoxHtml(d.day, schedule.week, schedule.year, targetUser, containerId));
+                });
+            }
+        });
+
+
+        // 0. Clear any existing off-day highlights specifically inside this board first
+        const cards = board.getElementsByClassName("day-card");
+        for (const card of cards) {
+            card.classList.remove("off-day");
+        }
+
+        // 1. Highlight off-days strictly scoped to THIS container's board
+        if (selected?.selectedDays) {
+            const selectedDays = selected?.selectedDays; // e.g., [1, 3, 5]
+
+            for (const dayNum of selectedDays) {
+                const cardIndex = dayNum - 1;
+                const card = cards[cardIndex];
+
+                if (card) {
+                    card.classList.add("off-day");
+                }
+            }
+        }
+
+        if (typeof updateHint === 'function') {
+            updateHint(containerId);
+        }
+    }
+
+    // Master function to render both boards
+    function renderAllBoards() {
+        renderBoard('scheduleBoardCurrent');
+        renderBoard('scheduleBoardNext');
+    }
+
+    // Bấm vào một người -> chọn (hoặc bấm lại -> bỏ chọn)
+    function onStaffClick(event, day, week, year, userId, selectedDays, containerId) {
+        event.stopPropagation();
+        activeSourceContainer = containerId;
+
+        if (selected && selected?.day === day && selected?.week === week && selected?.year === year && selected?.userId === userId) {
+            selected = null;
+
+        } else {
+            selected = { day, week, year, userId, selectedDays };
+        }
+        renderBoard(containerId);
+    }
+
+    function showRemoveConfirmModal(userName) {
+        return new Promise((resolve) => {
+            const modal = document.getElementById('confirm-remove-modal');
+            const messageEl = document.getElementById('confirm-remove-message');
+            const confirmBtn = document.getElementById('confirm-remove-btn');
+            const cancelBtn = document.getElementById('cancel-remove-btn');
+
+            messageEl.textContent = `Bạn có chắc chắn muốn xóa "${userName ? userName : "dân quân"}" khỏi lịch trực?`;
+
+            modal.style.display = 'flex';
+
+            function cleanup() {
+                modal.style.display = 'none';
+                confirmBtn.removeEventListener('click', onConfirm);
+                cancelBtn.removeEventListener('click', onCancel);
+            }
+
+            function onConfirm() {
+                cleanup();
+                resolve(true);
+            }
+
+            function onCancel() {
+                cleanup();
+                resolve(false);
+            }
+
+            confirmBtn.addEventListener('click', onConfirm);
+            cancelBtn.addEventListener('click', onCancel);
+        });
+    }
+
+    // Bấm nút "x" trên một người -> xoá khỏi ngày đó
+    async function onRemoveClick(event, day, userId, containerId) {
+        if (event && event.stopPropagation) {
+            event.stopPropagation();
+        }
+
+        const key = dayKeyMap[day] || String(day).toLowerCase();
+        const schedule = getScheduleFromContainerId(containerId)
+
+        if (!schedule?.daily_schedule?.[key]) return;
+
+        const selectedIdStr = String(userId);
+        const userIndex = schedule.daily_schedule[key].findIndex(
+            u => String(typeof u === 'object' ? u.id : u) === selectedIdStr
+        );
+
+        if (userIndex === -1) return;
+        // Get user display name for modal prompt
+        const targetUser = getUser(schedule.daily_schedule[key][userIndex]);
+        const userName = typeof targetUser === 'object'
+            ? (targetUser.full_name || targetUser.user_name || targetUser.name)
+            : null;
+
+        // 1. Show modal confirmation prompt
+        const confirmed = await showRemoveConfirmModal(userName);
+        if (!confirmed) return; // User canceled
+
+        try {
+            const response = await fetch('/admin/schedule/remove-user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    user_id: userId,
+                    day_of_week: day,
+                    year: schedule.year,
+                    week: schedule.week
+                })
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.status === 'success') {
+                // Remove user from local state upon server success
+                schedule.daily_schedule[key].splice(userIndex, 1);
+
+                // Clear selection if removing currently selected user
+                if (selected && selected.day === day && selected.week === week && selected.year === year && String(selected.userId) === selectedIdStr) {
+                    selected = null;
+                }
+
+                // Re-render UI and sync local state if needed
+                renderBoard(containerId);
+                if (typeof syncSchedule === 'function') syncSchedule();
+            } else {
+                alert(result.message || 'Lỗi khi xóa dân quân khỏi lịch trực!');
+            }
+        } catch (error) {
+            console.error('API Error:', error);
+            alert('Đã xảy ra lỗi kết nối máy chủ!');
+        }
+    }
+
+    async function onDayClick(event, dayObj, containerId) {
+        if (!selected || !selected.userId) return;
+
+        // Lấy schedule tương ứng với container được bấm
+        const schedule = getScheduleFromContainerId(containerId);
+        if (!schedule) {
+            console.error("Không tìm thấy dữ liệu schedule cho container:", containerId);
+            return;
+        }
+
+        // Xử lý cấu trúc đối tượng day (dayObj có thể là { d: 1, label: 'Thứ Hai', ... } hoặc chỉ là số)
+        const selectedDay = typeof dayObj === 'object' ? (dayObj.d || dayObj.day) : dayObj;
+        const label = typeof dayObj === 'object' ? dayObj.label : `Ngày ${selectedDay}`;
+
+        const currentDay = selected.day;
+        const userId = selected.userId;
+
+        // Bấm lại ngày gốc -> hủy chọn
+        if (currentDay === selectedDay) {
+            selected = null;
+            renderBoard(containerId);
+            return;
+        }
+
+        const fromKey = dayKeyMap[currentDay] || String(currentDay).toLowerCase();
+        const toKey = dayKeyMap[selectedDay] || String(selectedDay).toLowerCase();
+
+        // Đảm bảo cấu trúc daily_schedule tồn tại
+        if (!schedule.daily_schedule) schedule.daily_schedule = {};
+        if (!schedule.daily_schedule[fromKey]) schedule.daily_schedule[fromKey] = [];
+        if (!schedule.daily_schedule[toKey]) schedule.daily_schedule[toKey] = [];
+
+        const selectedIdStr = String(userId);
+
+        // 1. Tìm đối tượng user đang chọn ở ngày cũ
+        const userIndex = schedule.daily_schedule[fromKey].findIndex(
+            u => String(typeof u === 'object' ? u.id : u) === selectedIdStr
+        );
+
+        if (userIndex === -1) {
+            selected = null;
+            renderBoard(containerId);
+            return;
+        }
+
+        const userToMove = getUser(schedule.daily_schedule[fromKey][userIndex]);
+
+        // 2. Kiểm tra xem người này đã có ở ngày mới chưa
+        const isAlreadyInToDay = schedule.daily_schedule[toKey].some(
+            u => String(typeof u === 'object' ? u.id : u) === selectedIdStr
+        );
+
+        if (isAlreadyInToDay) {
+            const userName = userToMove.full_name || userToMove.user_name || 'Dân quân';
+            alert(`${userName} đã có lịch trực ngày ${label}`);
+            selected = null;
+            renderBoard(containerId);
+            return;
+        }
+
+        // 3. Gọi API backend di chuyển người dùng sang ngày mới
+        try {
+            const response = await fetch('/admin/schedule/move-user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    user_id: userId,
+                    current_day_of_week: currentDay,
+                    selected_day_of_week: selectedDay,
+                    year: schedule.year,
+                    // Ưu tiên schedule.week_number theo key YYYY_WW hoặc schedule.week
+                    week: schedule.week
+                })
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.status === 'success') {
+                // Cập nhật local state sau khi backend xử lý thành công
+                schedule.daily_schedule[fromKey].splice(userIndex, 1);
+                schedule.daily_schedule[toKey].push(userToMove.id);
+
+                // Reset trạng thái chọn
+                selected = null;
+
+                if (typeof syncSchedule === 'function') syncSchedule();
+            } else {
+                alert(result.message || 'Lỗi khi di chuyển lịch trực!');
+                selected = null;
+            }
+        } catch (error) {
+            console.error('API Error:', error);
+            alert('Đã xảy ra lỗi kết nối máy chủ!');
+            selected = null;
+        }
+
+        // Render lại đúng container kèm dữ liệu schedule
+        renderBoard(containerId);
+    }
+
+    // Mở/đóng panel "+" để thêm người vào một ngày cụ thể
+    function toggleAddPanel(event, day, containerId) {
+        event.stopPropagation();
+        const panel = document.getElementById(`add-panel-${day}`);
+        const wasOpen = panel.classList.contains('open');
+
+        // Đóng hết các panel khác trước
+        document.querySelectorAll('.add-panel').forEach(p => p.classList.remove('open'));
+
+        if (wasOpen) return;
+
+        // Lấy danh sách nhân viên hiện tại của ngày đó
+        const currentStaff = findDay(day) || [];
+        const assignedUserIds = currentStaff.map(u => typeof u === 'object' ? u.id : u);
+
+        // Giả sử getRoster() trả về mảng tất cả các user objects
+        // Lọc ra danh sách những người CHƯA có trong ngày này
+        const allUsers = typeof getRoster === 'function' ? getRoster() : [];
+        const availableUsers = allUsers.filter(u => !assignedUserIds.includes(u.id));
+
+        panel.innerHTML = `
+        <div class="add-chip-row">
+            ${availableUsers.length
+                ? availableUsers.map(u => {
+                    const name = u.full_name || u.user_name || u;
+                    return `<span class="add-chip" onclick="addToDay(event, '${u.id}', ${day}, '${containerId}')">${name}</span>`;
+                }).join('')
+                : `<span class="empty-note">Không còn ai khác trong danh sách</span>`}
+        </div>
+        <div class="add-input-row">
+            <input type="text" placeholder="Tên nhân viên mới..." id="add-input-${day}"
+                   onclick="event.stopPropagation()"
+                   onkeydown="if(event.key==='Enter'){ addNewNameToDay(event, '${day}'); }">
+            <button onclick="addNewNameToDay(event, '${day}')">Thêm</button>
+        </div>
+    `;
+        panel.classList.add('open');
+    }
+
+    // Stores current target day when modal opens
+    let activeTargetDay = null;
+    let cachedUsers = [];
+
+    /**
+     * Open the user selection modal for a target day
+     * @param {string|number} day - Day key or integer ('1'..'7')
+     * @param {Array} [availableUsers] - Optional users array (defaults to getRoster() or window.users)
+     */
+    function openUserSelectModal(day, containerId) {
+        // activeTargetDay = day;
+        // // Use provided roster/users or fallback to global roster/users array
+
+        // const modal = document.getElementById('user-select-modal');
+        // const searchInput = document.getElementById('user-search-input');
+
+        // if (searchInput) searchInput.value = '';
+
+        // renderModalUserList(users, containerId);
+        // if (modal) modal.style.display = 'flex';
+
+        activeTargetDay = day;
+        // Use provided roster/users or fallback to global roster/users array
+
+        const modal = document.getElementById(`user-select-modal-${containerId}`);
+        const searchInput = document.getElementById(`user-search-input-${containerId}`);
+
+        if (searchInput) searchInput.value = '';
+
+        renderModalUserList(users, containerId);
+        if (modal) modal.style.display = 'flex';
+    }
+
+    /**
+     * Close modal and clear target day state
+     */
+    function closeUserSelectModal(containerId) {
+        const modal = document.getElementById(`user-select-modal-${containerId}`);
+        if (modal) modal.style.display = 'none';
+        activeTargetDay = null;
+    }
+    /**
+     * Filter users live based on search input query
+     */
+    function filterUserList() {
+        const query = (document.getElementById('user-search-input')?.value || '').toLowerCase().trim();
+        if (!query) {
+            renderModalUserList(cachedUsers);
+            return;
+        }
+
+        const filtered = cachedUsers.filter(u => {
+            const name = (u.full_name || u.user_name || u.name || '').toLowerCase();
+            const id = String(u.id || '').toLowerCase();
+            return name.includes(query) || id.includes(query);
+        });
+
+        renderModalUserList(filtered);
+    }
+
+    /**
+     * Render user cards inside modal container
+     */
+    function renderModalUserList(userList, containerId, day = activeTargetDay) {
+        const container = document.getElementById(`user-list-container-${containerId}`);
+        const schedule = getScheduleFromContainerId(containerId);
+        if (!container) return;
+
+        if (!userList || userList.length === 0) {
+            container.innerHTML = '<div style="padding: 16px; text-align: center; color: #888;">Không tìm thấy dân quân</div>';
+            return;
+        }
+
+        // Use the passed day or fallback correctly
+        const targetDay = day !== undefined && day !== null ? day : activeTargetDay;
+        const dayKey = dayKeyMap[targetDay] || String(targetDay).toLowerCase();
+
+        const existingDayStaff = schedule.daily_schedule[dayKey] || [];
+
+        const html = userList.map(user => {
+            const userIdStr = String(user.id);
+            const isAlreadyAdded = existingDayStaff.some(
+                u => u === userIdStr
+            );
+
+            const name = user.full_name || user.user_name || user.name || `User #${user.id}`;
+            const role = user.role_name || user.position || '';
+
+            if (isAlreadyAdded) {
+                return `
+                <div class="user-item disabled" style="opacity: 0.5; cursor: not-allowed; display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #f0f0f0;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" disabled checked />
+                        <div class="user-info">
+                            <span class="user-name" style="font-weight: 600;">${name}</span>
+                            <span class="user-meta" style="font-size: 0.8rem; color: #777; display: block;">${role}</span>
+                        </div>
+                    </div>
+                    <span class="add-action-badge" style="color: #6c757d; font-size: 0.85rem;">Đã có trong lịch</span>
+                </div>
+            `;
+            }
+
+            return `
+            <label class="user-item" style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #f0f0f0; cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" class="user-select-checkbox-${containerId}" value="${user.id}" onchange="updateSelectedUserCount('${containerId}')" />
+                    <div class="user-info">
+                        <span class="user-name" style="font-weight: 600;">${name}</span>
+                        <span class="user-meta" style="font-size: 0.8rem; color: #777; display: block;">${role}</span>
+                    </div>
+                </div>
+            </label>
+        `;
+        }).join('');
+
+        container.innerHTML = html;
+        updateSelectedUserCount(containerId);
+    }
+
+    function renderModalGenerateUserList(userList, containerId) {
+        const container = document.getElementById(`generate-user-list-container-${containerId}`);
+        const schedule = getScheduleFromContainerId(containerId);
+
+        if (!container) return;
+
+        if (!userList || userList.length === 0) {
+            container.innerHTML = '<div style="padding: 16px; text-align: center; color: #888;">Không tìm thấy dân quân</div>';
+            return;
+        }
+
+        const html = userList.map(user => {
+            const name = user.full_name || user.user_name || user.name || `User #${user.id}`;
+            const role = user.role_name || user.position || '';
+
+            return `
+                <label class="user-item" style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #f0f0f0; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" class="generate-user-select-checkbox" value="${user.id}" onchange="updateGenerateSelectedUserCount()" checked />
+                        <div class="user-info">
+                            <span class="user-name" style="font-weight: 600;">${name}</span>
+                            <span class="user-meta" style="font-size: 0.8rem; color: #777; display: block;">${role}</span>
+                        </div>
+                    </div>
+                </label>
+            `;
+        }).join('');
+
+        container.innerHTML = html;
+        updateGenerateSelectedUserCount();
+    }
+
+    // Updates the count on the submit button
+    function updateSelectedUserCount(containerId) {
+        const checked = document.querySelectorAll(`.user-select-checkbox-${containerId}:checked`);
+        const submitBtn = document.getElementById(`user-modal-submit-btn-${containerId}`);
+        if (submitBtn) {
+            submitBtn.textContent = checked.length > 0 ? `Thêm (${checked.length})` : 'Thêm';
+            submitBtn.disabled = checked.length === 0;
+        }
+    }
+
+    function updateGenerateSelectedUserCount() {
+        const checked = document.querySelectorAll('.generate-user-select-checkbox:checked');
+        const submitBtn = document.getElementById('regenerate-modal-submit-btn');
+        if (submitBtn) {
+            submitBtn.disabled = checked.length === 0;
+        }
+    }
+
+    // Submits all selected users sequentially or in parallel
+    async function handleBatchAddUsers(containerId) {
+        const checkboxes = document.querySelectorAll(`.user-select-checkbox-${containerId}:checked`);
+        const selectedUserIds = Array.from(checkboxes).map(cb => cb.value);
+
+        if (selectedUserIds.length === 0 || !activeTargetDay) return;
+
+        // Loop through each selected user and call addToDay
+        await addToDay(null, selectedUserIds, activeTargetDay, containerId);
+        closeUserSelectModal(containerId);
+    }
+
+    async function handleBatchAddUsersGenerate(containerId) {
+        const checkboxes = document.querySelectorAll('.generate-user-select-checkbox:checked');
+        const selectedUserIds = Array.from(checkboxes).map(cb => cb.value);
+
+
+        if (selectedUserIds.length === 0) return;
+
+        // Loop through each selected user and call addToDay
+        await handleRegenerateSchedule(null, selectedUserIds, containerId);
+        closeGenerateUserSelectModal(containerId);
+    }
+
+    async function addToDay(event, userIds, day, containerId) {
+        if (event && event.stopPropagation) {
+            event.stopPropagation();
+        }
+
+        const schedule = getScheduleFromContainerId(containerId)
+
+        // Đảm bảo userIds luôn là một mảng
+        const idsToAdd = Array.isArray(userIds) ? userIds : [userIds];
+        if (idsToAdd.length === 0) return;
+
+        // 1. Ánh xạ ngày ('1'..'7') sang key tiếng Anh ('monday', 'tuesday', ...)
+        const key = dayKeyMap[day] || String(day).toLowerCase();
+
+        if (!schedule.daily_schedule) {
+            schedule.daily_schedule = {};
+        }
+        if (!schedule.daily_schedule[key]) {
+            schedule.daily_schedule[key] = [];
+        }
+
+        const currentStaff = schedule.daily_schedule[key];
+
+        // 2. Lọc ra các ID chưa có trong ngày đó (tránh gửi ID trùng lặp lên backend)
+        const newIds = idsToAdd.filter(id => {
+            const idStr = String(id);
+            return !currentStaff.some(u => String(typeof u === 'object' ? u.id : u) === idStr);
+        });
+
+        if (newIds.length === 0) {
+            console.warn('Tất cả dân quân đã chọn đều đã có trong ngày này.');
+            return;
+        }
+
+        // 3. Tra cứu object người dùng tương ứng từ roster để cập nhật UI sau này
+        const roster = typeof getRoster === 'function' ? getRoster() : (window.users || []);
+        const objectsToAdd = newIds.map(id => {
+            const found = roster.find(u => String(u.id) === String(id));
+            return found || id;
+        });
+
+        // 4. Gọi API backend thêm mảng người dùng vào Firestore
+        try {
+            const response = await fetch('/admin/schedule/add-users', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    user_ids: newIds, // Gửi toàn bộ mảng ID hợp lệ
+                    day_of_week: day,
+                    year: schedule.year,
+                    week: schedule.week
+                })
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.status === 'success') {
+                // Cập nhật local state UI bằng các object vừa được lọc thành công
+                currentStaff.push(...objectsToAdd);
+
+                // Đóng panel chọn staff (nếu có)
+                const panel = document.getElementById(`add-panel-${day}`);
+                if (panel) panel.classList.remove('open');
+
+                // Render lại giao diện & đồng bộ
+                renderBoard(containerId);
+                if (typeof syncSchedule === 'function') {
+                    syncSchedule();
+                }
+            } else {
+                alert(result.message || 'Lỗi khi thêm dân quân vào lịch!');
+            }
+        } catch (error) {
+            console.error('API Error:', error);
+            alert('Đã xảy ra lỗi kết nối máy chủ!');
+        }
+    }
+    async function handleRegenerateSchedule(event, userIds, containerId) {
+        if (event && event.stopPropagation) {
+            event.stopPropagation();
+        }
+
+        const schedule = getScheduleFromContainerId(containerId)
+
+        // Đảm bảo userIds luôn là một mảng
+        const idsToAdd = Array.isArray(userIds) ? userIds : [userIds];
+
+        if (idsToAdd.length === 0) {
+            console.warn('Hãy chọn dân quân để tạo lịch trực.');
+            return;
+        }
+
+        // 4. Gọi API backend thêm mảng người dùng vào Firestore
+        try {
+            const response = await fetch('/admin/schedule/regenerate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    user_ids: idsToAdd, // Gửi toàn bộ mảng ID hợp lệ
+                    year: schedule.year,
+                    week: schedule.week
+                })
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.status === 'success') {
+                if (containerId === "scheduleBoardCurrent") {
+                    currentSchedule = result.schedule
+                } else {
+                    nextSchedule = result.schedule
+                }
+                renderBoard(containerId);
+            } else {
+                alert(result.message || 'Lỗi khi tạo lại lịch trực!');
+            }
+        } catch (error) {
+            console.error('API Error:', error);
+            alert('Đã xảy ra lỗi kết nối máy chủ!');
+        }
+    }
+
+    function addNewNameToDay(event, day) {
+        event.stopPropagation();
+        const input = document.getElementById(`add-input-${day}`);
+        const name = input.value.trim();
+        if (!name) return;
+
+        // Tạo nhanh 1 object user tạm thời nếu nhập tên tay
+        const tempUser = {
+            id: 'temp_' + Date.now(),
+            full_name: name,
+            user_name: name
+        };
+
+        // addToDay(event, day, tempUser);
+    }
+
+    function updateHint(containerId) {
+        const hint = document.getElementById('scheduleHint');
+        if (!hint) return;
+
+        if (selected && selected.userId) {
+            // Tìm tên nhân viên dựa trên selected.userId từ danh sách Roster
+            let displayName = 'Nhân viên';
+            if (typeof getRoster === 'function') {
+                const user = getRoster().find(u => u.id === selected.userId);
+                if (user) {
+                    displayName = user.full_name || user.user_name || displayName;
+                }
+            }
+
+            hint.classList.add('is-active');
+            hint.innerHTML = `<i class="mdi mdi-account-arrow-right"></i>Đang chọn <b>${displayName}</b> — bấm vào ngày muốn chuyển tới.
+            <span class="cancel-link" onclick="cancelSelection(event, '${containerId}')">Huỷ chọn</span>`;
+        } else {
+            hint.classList.remove('is-active');
+            hint.innerHTML = `<i class="mdi mdi-cursor-default-click-outline"></i>Bấm chọn một người, rồi bấm vào ngày muốn chuyển tới.`;
+        }
+    }
+
+    function cancelSelection(event, containerId) {
+        if (event) event.stopPropagation();
+        selected = null;
+        renderBoard(containerId);
+    }
+
+    // Đóng panel "+" nếu bấm ra ngoài
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.add-panel').forEach(p => p.classList.remove('open'));
+    });
+
+    // Gửi lịch mới xuống backend sau mỗi thay đổi (chuyển ngày / thêm / xoá)
+    function syncSchedule() {
+    }
+
+    function getUser(userId) {
+        return users.find(u => u.id === userId)
+    }
+
+    function getScheduleFromContainerId(containerId) {
+        return containerId === "scheduleBoardCurrent" ? currentSchedule : (containerId === "scheduleBoardNext" ? nextSchedule : "");
+    }
+
+    function regenerateSchedule(containerId) {
+        // Target the specific modal for this containerId
+        const modal = document.getElementById(`generate-user-select-modal-${containerId}`);
+        const searchInput = document.getElementById(`generate-user-search-input-${containerId}`);
+
+        if (searchInput) searchInput.value = '';
+
+        renderModalGenerateUserList(users, containerId);
+
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+    }
+
+    function closeGenerateUserSelectModal(containerId) {
+        const modal = document.getElementById(`generate-user-select-modal-${containerId}`);
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    function renderModalGenerateUserList(userList, containerId) {
+        // Target the specific list container for this containerId
+        const container = document.getElementById(`generate-user-list-container-${containerId}`);
+        if (!container) return;
+
+        if (!userList || userList.length === 0) {
+            container.innerHTML = '<div style="padding: 16px; text-align: center; color: #888;">Không tìm thấy dân quân</div>';
+            return;
+        }
+
+        const html = userList.map(user => {
+            const name = user.full_name || user.user_name || user.name || `User #${user.id}`;
+            const role = user.role_name || user.position || '';
+
+            return `
+                <label class="user-item" style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #f0f0f0; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" class="generate-user-select-checkbox" value="${user.id}" onchange="updateGenerateSelectedUserCount()" checked />
+                        <div class="user-info">
+                            <span class="user-name" style="font-weight: 600;">${name}</span>
+                            <span class="user-meta" style="font-size: 0.8rem; color: #777; display: block;">${role}</span>
+                        </div>
+                    </div>
+                </label>
+            `;
+        }).join('');
+
+        container.innerHTML = html;
+        updateGenerateSelectedUserCount();
+    }
+
 </script>
 {% endblock %}

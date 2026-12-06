@@ -6,6 +6,9 @@ from firebase_admin import firestore
 from flask import current_app
 from flask_mail import Mail, Message
 
+from datetime import datetime, timezone, timedelta
+import pytz
+
 
 # Cache dùng chung trong tiến trình Flask hiện tại
 _universal_cache: dict = {}
@@ -109,3 +112,17 @@ def cache_result(ttl: int = 30):
         return cast(F, wrapper)
 
     return decorator
+
+VIETNAM_TZ = pytz.timezone('Asia/Ho_Chi_Minh')
+def get_year_week_num():
+    iso_year, iso_week, _ = datetime.now(VIETNAM_TZ).isocalendar()
+    return iso_year, iso_week
+
+def get_next_year_week_num():
+    next_week_date = datetime.now(VIETNAM_TZ) + timedelta(weeks=1)
+    
+    iso_year, iso_week, _ = next_week_date.isocalendar()
+    return iso_year, iso_week
+
+def get_datetime_now():
+    return datetime.now(timezone.utc)
