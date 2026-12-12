@@ -6,10 +6,10 @@ from flask import Blueprint, current_app, render_template, redirect, request, ur
 from flask_login import login_required, current_user
 from flask import send_file
 
-from .models import  User, Registration, Status, db
+from .models import User, Registration, Status, Schedule, db
 from algorithms.schedule_agent import DayOfWeek, ScheduleAgent, convert_day_to_numeric
 
-from sqlalchemy import func
+# from sqlalchemy import func
 from datetime import datetime, timedelta
 import pytz
 from typing import Any, cast
@@ -305,38 +305,6 @@ def approve_schedule(reg_id):
         return jsonify({'status': 'success', 'message': 'Đã duyệt lịch thành công!'})
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
-
-@admin_views.route('/decline-schedule/<int:reg_id>', methods=['POST'])
-@login_required
-def decline_schedule(reg_id):
-    registration = Registration.query.get_or_404(reg_id)
-
-    # 1. Tìm/tạo trạng thái 'Đã từ chối'
-    declined_status = Status.query.filter_by(name='Đã từ chối').first()
-    if not declined_status:
-        declined_status = Status(name='Đã từ chối')
-        db.session.add(declined_status)
-        db.session.commit()
-
-    try:
-        # 2. Chuyển trạng thái đơn này thành 'Đã từ chối' (chưa hiện lên client vội)
-        registration.status_id = declined_status.id
-        db.session.commit()
-        # Gửi email thông báo từ chối đến người dùng
-        user = User.query.get(registration.user_id)
-        if user and user.email:
-            subject = "Thông báo từ chối đăng ký"
-            body = f"Xin chào {user.user_name},\n\nĐơn đăng ký của bạn đã bị từ chối. Vui lòng liên hệ Ấp Đội Trưởng để biết thêm chi tiết. \
-                Link đăng ký lịch: {url_for('main_views.register_schedule', _external=True)}\
-                \n\nTrân trọng."
-            # send_email(current_app, [user.email], subject, body)
-            
-        return jsonify({'status': 'success', 'message': 'Đã từ chối đơn thành công!'}), 200
-    except Exception as e:
-        return jsonify({
-            'status': 'error',
-            'message': str(e)
-        }), 500
 
 @admin_views.route(
     "/decline-schedule/<string:reg_id>",
@@ -859,7 +827,6 @@ def generate_schedule():
 
 #     return redirect(url_for('admin_views.admin_home'))
 
-
 @admin_views.route('/request', methods=['GET'])
 @login_required
 def admin_request():
@@ -867,111 +834,112 @@ def admin_request():
         flash('Bạn không có quyền truy cập trang này!', 'danger')
         return redirect(url_for('admin_views.admin_home'))
 
-    current_year = request.args.get('year', default=datetime.now().year, type=int)
-    current_week = request.args.get('week', default=datetime.now().isocalendar()[1], type=int)
+    now = datetime.now()
+    selected_month = request.args.get('month', default=now.month, type=int)
+    selected_year = request.args.get('year', default=now.year, type=int)
 
-    start_date, end_date = get_week_date_range(current_year, current_week)
-    prev_week_date = start_date - timedelta(days=7)
-    next_week_date = start_date + timedelta(days=7)
-    
-    prev_year, prev_week, _ = prev_week_date.isocalendar()
-    next_year, next_week, _ = next_week_date.isocalendar()
+    if selected_month not in range(1, 13):
+        selected_month = now.month
+    if selected_year < 2000 or selected_year > 2100:
+        selected_year = now.year
 
-    db = get_db()
-    registrations = db.collection('registrations').where('week_number', '==', current_week).order_by('created_at', direction='DESCENDING').stream()
+    month_weeks = build_month_weeks_matrix(selected_year, selected_month)
+    allowed_keys = {(w['week_year'], w['week_number']) for w in month_weeks}
 
-    schedules_data = []
-    for reg_doc in registrations:
+    # Nạp trước user/status để không đọc Firestore lặp lại cho từng đơn
+    users_cache = {}
+    for u in get_users_from_db():
+        users_cache[str(u.get('id'))] = u
+
+    statuses_cache = {}
+    for s_doc in db.collection('statuses').stream():
+        statuses_cache[str(s_doc.id)] = (s_doc.to_dict() or {}).get('name', 'Chờ xác thực')
+
+    regs_by_week = {}
+
+    for reg_doc in db.collection('registrations').stream():
         reg = reg_doc.to_dict() or {}
-        selected_days = reg.get('selected_days', '')
-        if not selected_days or selected_days.strip() == '--':
+        selected_days = reg.get('selected_days')
+
+        if not selected_days:
+            continue
+        if isinstance(selected_days, str) and selected_days.strip() in ('', '--'):
+            continue
+        if not isinstance(selected_days, (str, list, tuple, set)):
             continue
 
-        user_id = reg.get('user_id')
-        user_info = None
-        if user_id:
-            u_doc = db.collection('users').document(str(user_id)).get()
-            if u_doc.exists:
-                user_info = u_doc.to_dict() or {}
+        week_key = _resolve_registration_week(reg)
+        if week_key not in allowed_keys:
+            continue
 
-        raw_name = (user_info.get('full_name') or user_info.get('user_name', 'Không rõ')) if user_info else "Không rõ"
-        short_name = raw_name.strip().split(" ")[-1] if raw_name else "Thành viên"
-        
-        actual_days = get_working_days(selected_days)
-        
-        status_name = "Chờ xác thực"
+        user_info = users_cache.get(str(reg.get('user_id'))) or {}
+        raw_name = user_info.get('full_name') or user_info.get('user_name') or 'Không rõ'
+
         status_id = reg.get('status_id')
-        if status_id:
-            s_doc = db.collection('statuses').document(str(status_id)).get()
-            if s_doc.exists:
-             s_data = s_doc.to_dict()
-             if s_data:
-                status_name = s_data.get('name', 'Chờ xác thực')
+        status_name = statuses_cache.get(str(status_id), 'Chờ xác thực') if status_id else 'Chờ xác thực'
 
         created_at_dt = reg.get('created_at')
-        created_at_str = created_at_dt.strftime('%d/%m/%Y %H:%M') if isinstance(created_at_dt, datetime) else "--"
+        if isinstance(created_at_dt, datetime):
+            created_at_str = created_at_dt.strftime('%d/%m/%Y %H:%M')
+            created_at_ts = created_at_dt.timestamp()
+        else:
+            created_at_str = '--'
+            created_at_ts = 0
 
-        schedules_data.append({
-            "id": reg_doc.id,
-            "ho_ten": raw_name,
-            "ten_rut_gon": short_name,
-            "gmail": user_info.get('email') if user_info else "Không rõ",
-            "created_at": created_at_str,
-            "selected_days": actual_days or "--",
-            "session": reg.get('session') or "--",
-            "status_name": status_name
+        regs_by_week.setdefault(week_key, []).append({
+            'id': reg_doc.id,
+            'ho_ten': raw_name,
+            'gmail': user_info.get('email') or 'Không rõ',
+            'created_at': created_at_str,
+            'created_at_ts': created_at_ts,
+            'selected_days': get_working_days(selected_days),
+            'status_name': status_name,
         })
+
+    weeks_data = []
+    total_pending = 0
+    total_done = 0
+
+    for week in month_weeks:
+        key = (week['week_year'], week['week_number'])
+        schedules = regs_by_week.get(key)
+        if not schedules:
+            continue
+
+        schedules.sort(key=lambda item: item['created_at_ts'], reverse=True)
+        pending_count = sum(
+            1 for item in schedules if item['status_name'] in PENDING_STATUS_NAMES
+        )
+        total_pending += pending_count
+        total_done += len(schedules) - pending_count
+
+        weeks_data.append({
+            'week_number': week['week_number'],
+            'week_year': week['week_year'],
+            'start_date': week['start_date'],
+            'end_date': week['end_date'],
+            'schedules': schedules,
+            'pending_count': pending_count,
+            'is_open': False,
+        })
+
+    iso = now.isocalendar()
+    current_key = (iso[0], iso[1])
+    if weeks_data:
+        week_keys = [(w['week_year'], w['week_number']) for w in weeks_data]
+        if current_key in week_keys:
+            weeks_data[week_keys.index(current_key)]['is_open'] = True
+        else:
+            weeks_data[0]['is_open'] = True
 
     return render_template(
         'admin/admin_request.html',
-        schedules=schedules_data,
-        current_week=current_week,
-        current_year=current_year,
-        start_date=start_date,
-        end_date=end_date,
-        prev_week=prev_week,
-        prev_year=prev_year,
-        next_week=next_week,
-        next_year=next_year,
-        user=current_user
-    )
-    
-@admin_views.route('/my-registration')
-@login_required
-def admin_registration():
-    vietnam_tz = pytz.timezone('Asia/Ho_Chi_Minh')
-    current_week = datetime.now(vietnam_tz).isocalendar()[1]
-    
-    db = get_db()
-    conf_ref = db.collection('statuses').where('name', '==', 'Đã xác nhận').limit(1).stream()
-    conf_list = list(conf_ref)
-    
-    registrations = []
-    if conf_list:
-        confirmed_status_id = conf_list[0].id
-        regs_stream = db.collection('registrations').where('week_number', '==', current_week).where('status_id', '==', confirmed_status_id).stream()
-        registrations = [doc.to_dict() or {} for doc in regs_stream]
-
-    all_days_in_week = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
-    working_counts = {day: 0 for day in all_days_in_week}
-    total_capacity = 4  
-
-    for reg in registrations:
-        raw_off_days = reg.get('selected_days', '')
-        off_days_list = [d.strip().replace('Thứ ', 'T').replace('Chủ Nhật', 'CN') for d in raw_off_days.split(",")] if raw_off_days else []
-        working_days = [d for d in all_days_in_week if d not in off_days_list]
-
-        for day in working_days:
-            if day in working_counts:
-                working_counts[day] += 1
-                
-    allowed_off_days = getattr(current_user, 'allowed_off_days', 2)
-    return render_template(
-        'admin/admin_registration.html',
+        weeks_data=weeks_data,
+        selected_month=selected_month,
+        selected_year=selected_year,
+        total_pending=total_pending,
+        total_done=total_done,
         user=current_user,
-        working_counts=working_counts,
-        total_capacity=total_capacity,
-        allowed_off_days=allowed_off_days
     )
 
 
@@ -1116,6 +1084,46 @@ def admin_users():
     return render_template('admin/admin_usershift.html', users=users, user=current_user)
 
 
+@admin_views.route('/client-accounts')
+@login_required
+def admin_client_accounts():
+    if current_user.role_id != 1:
+        flash('Bạn không có quyền truy cập trang này!', 'danger')
+        return redirect(url_for('admin_views.admin_home'))
+
+    clients = [
+        client
+        for client in get_users_from_db()
+        if str(client.get('role_id')) == '2'
+    ]
+    return render_template(
+        'admin/client_accounts.html',
+        clients=clients,
+        user=current_user,
+    )
+
+CONFIRMED_STATUS_NAME = 'Đã xác nhận'
+PENDING_STATUS_NAMES = {'Chờ xác nhận', 'Chờ xác thực'}
+WORKING_DAY_CODES = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+
+
+def _resolve_registration_week(reg):
+    """Trả về (năm ISO, số tuần) của tuần làm việc mà đơn đăng ký hướng tới."""
+    created_at = reg.get('created_at')
+    week_year = reg.get('week_year')
+    week_number = reg.get('week_number')
+
+    # Đơn cũ có thể thiếu week_year/week_number; đơn luôn gửi trước 1 tuần.
+    if (week_year is None or week_number is None) and isinstance(created_at, datetime):
+        derived_year, derived_week, _ = (created_at + timedelta(days=7)).isocalendar()
+        week_year = derived_year if week_year is None else week_year
+        week_number = derived_week if week_number is None else week_number
+
+    try:
+        return int(week_year), int(week_number)
+    except (TypeError, ValueError):
+        return None
+
 @admin_views.route('/history', methods=['GET'])
 @login_required
 def admin_history():
@@ -1126,7 +1134,10 @@ def admin_history():
     now = datetime.now()
     selected_month = request.args.get('month', default=now.month, type=int)
     selected_year = request.args.get('year', default=now.year, type=int)
-
+    weeks_data = []
+    total_active_personnel = 0
+    total_registrations = 0
+    total_pending_changes = 0
     db = get_db()
     try:
         # Cache Users để loại bỏ hoàn toàn N+1 query
@@ -1147,94 +1158,141 @@ def admin_history():
             s_data = s_doc.to_dict() or {}
             statuses_cache[s_doc.id] = s_data.get('name', 'Chưa xác thực')
 
-        weeks_data = build_month_weeks_matrix(selected_year, selected_month)
-        regs_stream = db.collection('registrations').order_by('created_at', direction='DESCENDING').stream()
+        all_weeks = build_month_weeks_matrix(selected_year, selected_month)
+        week_lookup = {
+            (week['week_year'], week['week_number']): week
+            for week in all_weeks
+        }
 
-        schedules_data = []
-        total_active_personnel = 0
-
-        for reg_doc in regs_stream:
+        registrations = []
+        
+        for reg_doc in db.collection('registrations').stream():
             reg = reg_doc.to_dict() or {}
+            week_key = _resolve_registration_week(reg)
+
+            if week_key is None or week_key not in week_lookup:
+                continue
+
             created_at_dt = reg.get('created_at')
             if isinstance(created_at_dt, datetime):
-                if created_at_dt.month != selected_month or created_at_dt.year != selected_year:
-                    continue
                 created_at_str = created_at_dt.strftime('%d/%m/%Y %H:%M')
+                sort_ts = created_at_dt.timestamp()
             else:
                 created_at_str = "--"
+                sort_ts = 0.0
 
             user_id = str(reg.get('user_id', ''))
             user_info = users_cache.get(user_id, {'ho_ten': 'Không rõ', 'ten_rut_gon': 'Thành viên', 'gmail': 'Không rõ'})
 
-            selected_days = reg.get('selected_days', '')
-            actual_working_days = get_working_days(selected_days)
+            actual_working_days = get_working_days(reg.get('selected_days'))
 
             status_id = str(reg.get('status_id', ''))
             status_name = statuses_cache.get(status_id, "Chưa xác thực")
-            
+
+            # Gộp "Đã duyệt" vào "Đã xác nhận": chỉ còn một trạng thái chốt lịch.
+            if status_name == "Đã duyệt":
+                status_name = CONFIRMED_STATUS_NAME
+
+            pending_raw_days = reg.get('pending_selected_days')
+            has_pending_change = bool(reg.get('has_pending_change')) and bool(pending_raw_days)
+
             badge_class = "badge-status-warning"
-            if status_name == "Đã xác nhận":
+            if status_name == CONFIRMED_STATUS_NAME:
                 badge_class = "badge-status-success"
-            elif status_name == "Đã duyệt":
-                badge_class = "badge-status-primary"
+            elif status_name == "Đã từ chối":
+                badge_class = "badge-status-danger"
 
-            reg_item = {
-                "id": reg_doc.id,
-                "ho_ten": user_info['ho_ten'],
-                "ten_rut_gon": user_info['ten_rut_gon'],
-                "gmail": user_info['gmail'],
-                "created_at": created_at_str,
-                "ngay_chon": created_at_str,
-                "selected_days": actual_working_days or "--",
-                "session": reg.get('session') or "--",
-                "status_name": status_name,
-                "status_badge_class": badge_class
-            }
-            schedules_data.append(reg_item)
+            registrations.append({
+                'week_key': week_key,
+                'sort_ts': sort_ts,
+                'item': {
+                    "id": reg_doc.id,
+                    "ho_ten": user_info['ho_ten'],
+                    "ten_rut_gon": user_info['ten_rut_gon'],
+                    "gmail": user_info['gmail'],
+                    "created_at": created_at_str,
+                    "ngay_chon": created_at_str,
+                    "selected_days": actual_working_days or "--",
+                    "session": reg.get('session') or "--",
+                    "status_name": status_name,
+                    "status_badge_class": badge_class,
+                    "is_confirmed": status_name == CONFIRMED_STATUS_NAME,
+                    "is_pending": status_name in PENDING_STATUS_NAMES,
+                    "has_pending_change": has_pending_change,
+                    "pending_selected_days": get_working_days(pending_raw_days) if has_pending_change else "--",
+                    "pending_session": reg.get('pending_session') or "--",
+                },
+            })
 
-            working_day_codes = [d.strip() for d in actual_working_days.split(",") if d.strip() in ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]]
-            target_week_num = reg.get('week_number')
+        registrations.sort(key=lambda entry: entry['sort_ts'], reverse=True)
+
+        for entry in registrations:
+            week = week_lookup[entry['week_key']]
+            item = entry['item']
+
+            week['raw_registrations'].append(item)
+
+            if not item['is_confirmed']:
+                continue
+
+            working_day_codes = [
+                d.strip() for d in item['selected_days'].split(",")
+                if d.strip() in WORKING_DAY_CODES
+            ]
 
             person_obj = {
-                'id': reg_doc.id,
-                'ho_ten': user_info['ho_ten'],
-                'ten_rut_gon': user_info['ten_rut_gon'],
-                'gmail': user_info['gmail'],
-                'status_name': status_name,
-                'status_badge_class': badge_class
+                'id': item['id'],
+                'ho_ten': item['ho_ten'],
+                'ten_rut_gon': item['ten_rut_gon'],
+                'gmail': item['gmail'],
+                'status_name': item['status_name'],
+                'status_badge_class': item['status_badge_class'],
+                'has_pending_change': item['has_pending_change'],
             }
 
-            for week in weeks_data:
-                if target_week_num and week['week_number'] != target_week_num:
-                    continue
+            for day in week['days']:
+                if day['day_code'] in working_day_codes:
+                    day['personnel'].append(person_obj)
+                    week['total_slots'] += 1
 
-                week['raw_registrations'].append(reg_item)
+        for week in all_weeks:
+            week['empty_days_count'] = sum(1 for d in week['days'] if not d['personnel'])
 
-                for day in week['days']:
-                    if day['day_code'] in working_day_codes:
-                        day['personnel'].append(person_obj)
-                        week['total_slots'] += 1
-                        total_active_personnel += 1
+        # Lịch sử chỉ hiện tuần đã generate (có ít nhất một lịch Đã xác nhận).
+        weeks_data = [week for week in all_weeks if week['total_slots'] > 0]
 
-        for week in weeks_data:
-            week['empty_days_count'] = sum(1 for d in week['days'] if len(d['personnel']) == 0)
+        total_active_personnel = sum(week['total_slots'] for week in weeks_data)
+        total_registrations = sum(
+            1
+            for week in weeks_data
+            for reg in week['raw_registrations']
+            if reg['is_confirmed']
+        )
+        total_pending_changes = sum(
+            1
+            for week in weeks_data
+            for reg in week['raw_registrations']
+          if reg['is_pending'] or reg['has_pending_change']
+        )
 
     except Exception as e:
         print(f"Lỗi tải lịch sử: {e}")
-        schedules_data = []
         weeks_data = []
         total_active_personnel = 0
+        total_registrations = 0
+        total_pending_changes = 0
 
     return render_template(
         'admin/admin_history.html',
-        weeks_data=weeks_data,                       
-        schedules=schedules_data,                    
+        weeks_data=weeks_data,
         selected_month=selected_month,
         selected_year=selected_year,
         total_active_personnel=total_active_personnel,
-        total_registrations=len(schedules_data),
+        total_registrations=total_registrations,
+        total_pending_changes=total_pending_changes,
         user=current_user
     )
+    
 def build_month_weeks_matrix(year, month):
     cal = calendar.Calendar(firstweekday=0)
     month_days = cal.monthdatescalendar(year, month)
@@ -1248,8 +1306,8 @@ def build_month_weeks_matrix(year, month):
     for week_idx, week_dates in enumerate(month_days, start=1):
         monday = week_dates[0]
         sunday = week_dates[-1]
-        week_number = monday.isocalendar()[1]
-        
+        week_year, week_number, _ = monday.isocalendar()
+
         days_struct = []
         for i, d in enumerate(week_dates):
             days_struct.append({
@@ -1263,6 +1321,7 @@ def build_month_weeks_matrix(year, month):
             })
             
         weeks.append({
+            'week_year': week_year,
             'week_number': week_number,
             'week_index': week_idx,
             'date_range_label': f"Tuần {week_idx} (Tháng {month})",
@@ -1325,3 +1384,35 @@ def export_excel():
         as_attachment=True,
         download_name=f'LichSuTruc_{datetime.now().strftime("%Y%m%d_%H%M%S")}.xlsx'
     )
+@admin_views.route(
+    '/client-accounts/<string:user_id>/delete',
+    methods=['POST'],
+)
+@login_required
+def delete_client_account(user_id: str):
+    if current_user.role_id != 1:
+        flash('Bạn không có quyền thực hiện thao tác này!', 'danger')
+        return redirect(url_for('admin_views.admin_home'))
+
+    user_ref = db.collection('users').document(user_id)
+    user_doc = cast(DocumentSnapshot, user_ref.get())
+
+    if not user_doc.exists:
+        flash('Không tìm thấy tài khoản client!', 'danger')
+        return redirect(url_for('admin_views.admin_client_accounts'))
+
+    user_data = user_doc.to_dict() or {}
+
+    # Chỉ cho phép xóa tài khoản client, không xóa tài khoản admin
+    if user_data.get('role_id') != 2:
+        flash('Chỉ có thể xóa tài khoản client.', 'danger')
+        return redirect(url_for('admin_views.admin_client_accounts'))
+
+    user_ref.delete()
+    clear_universal_cache()
+
+    flash(
+        f"Đã xóa tài khoản '{user_data.get('user_name', user_id)}'.",
+        'success',
+    )
+    return redirect(url_for('admin_views.admin_client_accounts'))

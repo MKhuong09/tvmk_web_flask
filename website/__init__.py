@@ -82,9 +82,7 @@ def create_app():
     from .admin_views import admin_views
     from .client_views import client_views
     from .client_request import client_request
-    from .api import api_bp
     
-    app.register_blueprint(api_bp, url_prefix='/api')
     app.register_blueprint(auth, url_prefix='/')
     app.register_blueprint(views, url_prefix='/')
     app.register_blueprint(admin_views, url_prefix='/admin')

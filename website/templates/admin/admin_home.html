@@ -922,7 +922,7 @@
                 </span>
                 <span class="week-title-text">Lịch Trực Tuần Tiếp Theo</span>
             </h3>
-            {% if current_schedule %}
+            {% if next_schedule %}
             <div class="mr-auto d-flex gap-2">
                 <button type="button" class="btn btn-outline-danger btn-sm week-regen-btn"
                     onclick="regenerateSchedule('scheduleBoardNext')">
@@ -961,8 +961,8 @@
 
 
 <!-- MODAL CẤU HÌNH XẾP LỊCH -->
-<div id="scheduleModal" class="schedule-modal" style="display: none;">
-    <div class="schedule-modal-content">
+<div id="scheduleModal" class="modal-overlay" style="display: none;">
+    <div class="modal-box" style="width: min(420px, 92vw);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
             <h3 id="modalTitle" style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #0f172a;">Thông số sắp
                 xếp lịch</h3>
@@ -995,7 +995,7 @@
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                <button type="button" class="btn btn-secondary" onclick="closeScheduleModal()"
+                <button type="button" id="cancelScheduleModalBtn" class="btn btn-secondary" onclick="closeScheduleModal()"
                     style="border-radius: 6px; font-weight: 600;">Hủy</button>
                 <button type="submit" class="btn btn-primary"
                     style="border-radius: 6px; font-weight: 600; background-color: #2563eb;">Tạo Lịch</button>
@@ -1145,9 +1145,13 @@
 </div>
 
 <!-- CẤP PHÉP EMAIL -->
-<div id="authModal" class="modal-overlay">
+<div id="authModal" class="modal-overlay" style="display: none;">
     <div class="modal-box" style="width: 480px;">
-        <h3 style="margin-top: 0; margin-bottom: 16px; color: #1e293b;">Cấp phép Email (Chỉ dùng 1 lần)</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0; color: #1e293b;">Cấp phép Email (Chỉ dùng 1 lần)</h3>
+            <button type="button" id="closeAuthModalBtn" onclick="closeAuthModal()"
+                style="border: none; background: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+        </div>
         
         <label style="font-weight: 600; display: block; margin-bottom: 8px;">Chọn hình thức nhập:</label>
         <select id="authInputType" onchange="toggleAuthInputType(this.value)" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 16px;">
@@ -1195,33 +1199,6 @@
             <button type="button" onclick="closeAuthModal()" style="padding: 8px 16px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer;">Hủy</button>
             <button type="button" onclick="submitAuthData()" style="padding: 8px 16px; border-radius: 6px; border: none; background: #4f46e5; color: white; font-weight: 600; cursor: pointer;"> Quét </button>
         </div>
-    </div>
-</div>
-
-<!-- CẤU HÌNH XẾP LỊCH -->
-<div id="scheduleModal" class="modal-overlay">
-    <div class="modal-box" style="width: min(420px, 92vw);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
-            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #0f172a;">Thông số sắp xếp lịch</h3>
-            <button type="button" id="closeScheduleModalBtn" style="border:none; background:none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
-        </div>
-
-        <form action="{{ url_for('admin_views.generate_schedule') if url_for else '#' }}" method="POST" id="generateScheduleForm" onsubmit="handleGenerateSchedule(event)">
-            <div style="margin-bottom: 16px;">
-                <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: #334155;">Số ngày trực</label>
-                <input type="number" id="num_days" name="num_days" min="1" max="7" value="7" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;" required>
-            </div>
-
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: #334155;">Quân số tối đa trong 1 ngày</label>
-                <input type="number" id="num_users_per_day" name="num_users_per_day" min="1" max="20" value="2" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;" required>
-            </div>
-
-            <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                <button type="button" class="btn btn-secondary" id="cancelScheduleModalBtn" style="border-radius: 6px; font-weight: 600;">Hủy</button>
-                <button type="submit" class="btn btn-primary" style="border-radius: 6px; font-weight: 600; background-color: #2563eb;">Tạo Lịch</button>
-            </div>
-        </form>
     </div>
 </div>
 
@@ -1342,6 +1319,20 @@
         if (modal) modal.style.display = 'none';
         resetAuthForm();
     }
+
+    const authModal = document.getElementById('authModal');
+    if (authModal) {
+        authModal.addEventListener('click', function(event) {
+            if (event.target === authModal) closeAuthModal();
+        });
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const authModal = document.getElementById('authModal');
+            if (authModal && authModal.style.display === 'flex') closeAuthModal();
+        }
+    });
 
     function toggleAuthInputType(type) {
         const textBlock = document.getElementById('authTextBlock');
@@ -1500,6 +1491,8 @@
     });
 
     // Cập nhật đồng hồ Real-time
+</script>
+
 <!-- Confirmation Remove Modal -->
 <div id="confirm-remove-modal" class="modal-overlay" style="display: none;">
     <div class="modal-content">
@@ -1661,6 +1654,12 @@
         });
     }
 
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && scheduleModal && scheduleModal.style.display === 'flex') {
+            closeModal();
+        }
+    });
+
     function getCurrentDayNum() {
         const todayIndex = new Date().getDay();
         return todayIndex === 0 ? 7 : todayIndex;
@@ -1726,7 +1725,7 @@
         }
 
         // 2. Render next week if present
-        if (typeof next_schedule !== 'undefined' && next_schedule && next_schedule.daily_schedule) {
+        if (typeof nextSchedule !== 'undefined' && nextSchedule && nextSchedule.daily_schedule) {
             renderBoard('scheduleBoardNext');
         } else {
             const nextBoard = document.getElementById('scheduleBoardNext');
