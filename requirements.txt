@@ -1,6 +1,7 @@
 Flask
 Flask-Login
 Flask-SocketIO
+gunicorn
 Flask-Cors
 Flask-Mail
 firebase-admin

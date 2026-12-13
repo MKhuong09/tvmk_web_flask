@@ -26,14 +26,14 @@ def create_app():
     global db
     app = Flask(__name__)
     CORS(app)
-    app.config['SECRET_KEY'] = 'MK dep trai Nhat Tren The Gioi va __ Giau Co va se MuA duoc Xe hoi 31ty07trieu2001k @@'
+    is_production = os.getenv('APP_ENV', 'development').lower() == 'production'
+    secret_key = os.getenv('SECRET_KEY')
+    if not secret_key:
+        if is_production:
+            raise RuntimeError('SECRET_KEY must be set in production.')
+        secret_key = os.urandom(32).hex()
+    app.config['SECRET_KEY'] = secret_key
 
-    # 1. Khởi tạo kết nối Firebase Admin SDK
-    if not firebase_admin._apps:
-        current_dir = os.path.abspath(os.path.dirname(__file__))
-        cred_path = os.path.join(current_dir, 'serviceAccountKey.json')
-
-        cred = credentials.Certificate(cred_path)
     # 1. Khởi tạo kết nối Firebase Admin SDK
     if not firebase_admin._apps:
         service_account_json = os.getenv('FIREBASE_SERVICE_ACCOUNT_JSON', '')
@@ -140,10 +140,10 @@ def create_app():
                         'BOOTSTRAP_ADMIN_PASSWORD to create the initial admin account.'
                     )
                 admin_data = {
-                    'user_name': 'admin',
-                    'email': 'admin@gmail.com',
+                    'user_name': admin_username,
+                    'email': admin_email,
                     'full_name': 'Quản Trị Viên',
-                    'password': generate_password_hash('1234567', method='pbkdf2:sha256'),
+                    'password': generate_password_hash(admin_password, method='pbkdf2:sha256'),
                     'role_id': 1, 
                     'allowed_off_days': 2,
                     'is_verified': True,

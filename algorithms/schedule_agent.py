@@ -439,59 +439,46 @@ def convert_numeric_to_day(day_num: int) -> str:
     return mapping.get(day_num, "Unknown")  # Return "Unknown" if not found
 
 if __name__ == "__main__":
-    # Quick local example (run after installing ortools or will fall back to greedy)
+    # Quick local example using the same user and registration shapes as the solver.
     users = [
-        UserData(name="Vinh", email="a@example.com", userID=1, 
-                 unavailable_days=[DayOfWeek.MONDAY.value, DayOfWeek.WEDNESDAY.value,DayOfWeek.FRIDAY.value,DayOfWeek.SATURDAY.value], 
-                 max_days_per_week=3),
-        
-        UserData(name="Nhan", email="b@example.com", userID=2,
-                 unavailable_days=[DayOfWeek.WEDNESDAY.value, DayOfWeek.FRIDAY.value, DayOfWeek.SATURDAY.value,DayOfWeek.SUNDAY.value]
-                 , max_days_per_week=3),
-        
-        UserData(name="Nam", email="c@example.com", userID=3,
-                 unavailable_days=[DayOfWeek.MONDAY.value,DayOfWeek.SUNDAY.value],
-                 max_days_per_week=1),
-        
-        UserData(name="Son", email="d@example.com", userID=4,
-                 unavailable_days=[ DayOfWeek.TUESDAY.value, DayOfWeek.MONDAY.value, DayOfWeek.THURSDAY.value, DayOfWeek.SATURDAY.value],
-                 max_days_per_week=3),
-        
-        UserData(name="Huy", email="e@example.com", userID=5,
-                 unavailable_days=[],
-                 max_days_per_week=2),
-        
-        UserData(name="Giang", email="f@example.com", userID=6,
-                 unavailable_days=[],
-                 max_days_per_week=2),
-        
-        UserData(name="Khoa", email="g@example.com", userID=7,
-                 unavailable_days=[DayOfWeek.MONDAY.value],
-                 max_days_per_week=1),
-        
-        UserData(name="Khuong", email="k@example.com", userID=8,
-                 unavailable_days=[DayOfWeek.SATURDAY.value,DayOfWeek.SUNDAY.value],
-                 max_days_per_week=2),
+        User(1, {"email": "a@example.com", "full_name": "Vinh", "allowed_off_days": 4}),
+        User(2, {"email": "b@example.com", "full_name": "Nhan", "allowed_off_days": 4}),
+        User(3, {"email": "c@example.com", "full_name": "Nam", "allowed_off_days": 6}),
+        User(4, {"email": "d@example.com", "full_name": "Son", "allowed_off_days": 4}),
+        User(5, {"email": "e@example.com", "full_name": "Huy", "allowed_off_days": 5}),
+        User(6, {"email": "f@example.com", "full_name": "Giang", "allowed_off_days": 5}),
+        User(7, {"email": "g@example.com", "full_name": "Khoa", "allowed_off_days": 6}),
+        User(8, {"email": "k@example.com", "full_name": "Khuong", "allowed_off_days": 5}),
     ]
-    
-    # last week scheduled user IDs for weekend days
-    last_week = {}
-    agent = ScheduleAgent(users, NumOfSchedDays=7, NumOfUsersPerDay=3, last_week_schedule=last_week)
-    sched = agent.create_schedule()
-    for day, us in sched.items():
-        day_name = convert_numeric_to_day(day)
-        print(day_name, [u.name for u in us])
-    # write to excel
-    # Columns: only Day of the Week
-    df = pd.DataFrame(columns=['Day of the Week'])
-    for day, us in sched.items():
-        day_name = convert_numeric_to_day(day)
-        user_names = ', '.join([u.name for u in us])
-        df = pd.concat([df, pd.DataFrame({'Day of the Week': [day_name], 'Scheduled Users': [user_names]})], ignore_index=True)
-    df_T = df.T
-    df_T.to_excel('schedule.xlsx', index=False)
 
-    print(agent.validating_schedule_result(schedule=sched))
-    print(f'All days have been filled ?: {agent.check_filled_days()}')
-    print(f'Most available day: {agent.check_the_most_available_day()}')
-    agent.print_available_users_per_day()
+    registrations = [
+        {"user_id": 1, "is_accepted": True, "selected_days": [1, 3, 5, 6]},
+        {"user_id": 2, "is_accepted": True, "selected_days": [3, 5, 6, 7]},
+        {"user_id": 3, "is_accepted": True, "selected_days": [1, 7]},
+        {"user_id": 4, "is_accepted": True, "selected_days": [1, 2, 4, 6]},
+        {"user_id": 5, "is_accepted": True, "selected_days": []},
+        {"user_id": 6, "is_accepted": True, "selected_days": []},
+        {"user_id": 7, "is_accepted": True, "selected_days": [1]},
+        {"user_id": 8, "is_accepted": True, "selected_days": [6, 7]},
+    ]
+
+    agent = ScheduleAgent(
+        users,
+        registrations,
+        NumOfSchedDays=7,
+        NumOfUsersPerDay=3,
+    )
+    schedule = agent.generate_schedule()
+
+    schedule_rows = []
+    for day in range(1, 8):
+        day_name = convert_numeric_to_day(day)
+        day_users = schedule[DayOfWeek(day)]
+        user_names = ", ".join(user.full_name for user in day_users)
+        print(day_name, [user.full_name for user in day_users])
+        schedule_rows.append({
+            "Day of the Week": day_name,
+            "Scheduled Users": user_names,
+        })
+
+    pd.DataFrame(schedule_rows).to_excel("schedule.xlsx", index=False)
