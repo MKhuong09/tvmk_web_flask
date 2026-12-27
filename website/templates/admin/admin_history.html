@@ -266,7 +266,7 @@
     }
     .schedule-matrix-table td.is-other-month {
         background-color: #f8fafc;
-        opacity: 0.65;
+        opacity: 1;
     }
 
     /* Thẻ nhân sự trực */
@@ -460,6 +460,211 @@
     .week-raw-table tr.row-pending-change td:first-child {
         box-shadow: inset 3px 0 0 #f59e0b;
     }
+
+    /* Keep the history page and its controls inside the admin content area. */
+    .admin-history-wrapper,
+    .admin-history-wrapper .filter-card,
+    .admin-history-wrapper .week-block {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .admin-history-wrapper .filter-card form {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .admin-history-wrapper .filter-card form > div {
+        min-width: 0 !important;
+    }
+
+    .admin-history-wrapper .filter-card form > .btn-action-group {
+        flex: 0 1 auto;
+        max-width: 100%;
+    }
+
+    @media (max-width: 767px) {
+        .admin-history-header {
+            margin-bottom: 16px;
+        }
+
+        .admin-history-title {
+            font-size: 20px;
+            line-height: 1.3;
+        }
+
+        .admin-history-desc {
+            line-height: 1.5;
+        }
+
+        .filter-card {
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .filter-card-title {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .filter-card form {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: end !important;
+            gap: 10px !important;
+        }
+
+        .filter-card form > div {
+            width: 100%;
+        }
+
+        .filter-card form > .btn-action-group {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            width: 100%;
+        }
+
+        .filter-card .btn-custom {
+            justify-content: center;
+            min-width: 0;
+            padding: 8px 6px;
+            text-align: center;
+            white-space: normal;
+            font-size: 12px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .stats-bar .stat-pill {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .week-header {
+            align-items: flex-start;
+            padding: 12px;
+        }
+
+        .week-title-area {
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+
+        .week-range {
+            flex: 1 1 100%;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .week-stats-group {
+            flex-wrap: wrap;
+        }
+
+        .week-raw-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .week-raw-title {
+            flex-wrap: wrap;
+        }
+
+        .week-raw-table {
+            min-width: 640px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .filter-card form {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .filter-card form > .btn-action-group {
+            grid-column: 1;
+        }
+
+        .filter-card-title > span:last-child {
+            font-size: 12px !important;
+        }
+    }
+
+    .history-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 4px 0 24px;
+        padding: 12px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #ffffff;
+    }
+
+    .history-pagination-summary {
+        color: #64748b;
+        font-size: 12.5px;
+    }
+
+    .history-pagination-controls {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .history-page-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        min-height: 36px;
+        padding: 7px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #334155;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .history-page-btn:hover,
+    .history-page-btn.is-current {
+        border-color: #2563eb;
+        background: #2563eb;
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    .history-page-btn.is-disabled {
+        color: #94a3b8;
+        background: #f8fafc;
+        cursor: default;
+    }
+
+    @media (max-width: 767px) {
+        .history-pagination {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .history-pagination-controls {
+            justify-content: center;
+        }
+    }
 </style>
 
 <div class="admin-history-wrapper">
@@ -470,7 +675,7 @@
             Lịch sử đăng ký trực
         </h2>
         <div class="admin-history-desc">
-            Tra cứu lịch trực đã tạo và xác nhận của nhân sự theo từng tuần trong tháng, từ Thứ 2 đến Chủ Nhật.
+            Tra cứu các lịch trực Published; tuần hiện tại và tuần kế tiếp được ưu tiên hiển thị trước.
         </div>
     </div>
 
@@ -525,25 +730,19 @@
     <div class="stats-bar">
         <div class="stat-pill">
             <i class="mdi mdi-calendar-range text-primary" style="font-size: 18px;"></i>
-            <div>Tổng số tuần: <strong>{{ weeks_data|length }} tuần</strong></div>
+            <div>Tuần đã công bố: <strong>{{ total_weeks }} tuần</strong></div>
         </div>
         <div class="stat-pill">
             <i class="mdi mdi-account-group text-success" style="font-size: 18px;"></i>
-            <div>Tổng lượt trực: <strong>{{ total_active_personnel }} lượt</strong></div>
+            <div>Lượt phân công: <strong>{{ total_active_personnel }} lượt</strong></div>
         </div>
         <div class="stat-pill">
             <i class="mdi mdi-file-document-check text-info" style="font-size: 18px;"></i>
-            <div>Lịch đã chốt: <strong>{{ total_registrations }} hồ sơ</strong></div>
+            <div>Quân số được xếp: <strong>{{ total_unique_personnel }} đồng chí</strong></div>
         </div>
-        {% if total_pending_changes > 0 %}
-        <div class="stat-pill">
-            <i class="mdi mdi-account-clock text-warning" style="font-size: 18px;"></i>
-            <div>Chờ duyệt đổi: <strong>{{ total_pending_changes }} yêu cầu</strong></div>
-        </div>
-        {% endif %}
     </div>
 
-    {% if weeks_data %}
+    {% if total_weeks > 0 %}
         {% for week in weeks_data %}
         <div class="week-block" id="week-{{ week.week_number }}">
             <!-- Header của Tuần -->
@@ -555,9 +754,17 @@
                     <span class="week-range">
                         {{ week.date_range_label }} ({{ week.start_date }} - {{ week.end_date }})
                     </span>
+                    {% if week.is_current_week %}
+                    <span class="chip-metric chip-metric-info">Tuần hiện tại</span>
+                    {% elif week.is_next_week %}
+                    <span class="chip-metric chip-metric-info">Tuần kế tiếp</span>
+                    {% endif %}
                 </div>
 
                 <div class="week-stats-group">
+                    <span class="chip-metric chip-metric-success">
+                        <i class="mdi mdi-cloud-check"></i> Published
+                    </span>
                     <span class="chip-metric chip-metric-info">
                         <i class="mdi mdi-account-check"></i> {{ week.total_slots }} lượt trực
                     </span>
@@ -627,80 +834,40 @@
                 </table>
             </div>
 
-            <div class="week-raw-section">
-                <div class="week-raw-header">
-                    <div class="week-raw-title">
-                        <i class="mdi mdi-table-large text-primary"></i>
-                        <span>Đăng ký tuần {{ week.week_number }}</span>
-                        <span class="week-raw-count-badge">{{ week.raw_registrations|length }} lượt đăng ký</span>
-                    </div>
-                    <span class="text-muted" style="font-size: 11px;">Hồ sơ gốc của tuần, gồm cả yêu cầu đổi đang chờ duyệt</span>
-                </div>
 
-                {% if week.raw_registrations and week.raw_registrations|length > 0 %}
-                <div class="table-responsive" style="margin: 0;">
-                    <table class="week-raw-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 50px; text-align: center;">STT</th>
-                                <th>Họ và tên</th>
-                                <th>Ngày gửi đăng ký</th>
-                                <th>Các ngày đăng ký trực</th>
-                                <th style="text-align: center;">Trạng thái</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for reg in week.raw_registrations %}
-                            <tr class="{% if reg.has_pending_change %}row-pending-change{% elif reg.is_pending %}row-pending{% endif %}">
-                                <td style="text-align: center; color: #94a3b8; font-weight: 600;">{{ loop.index }}</td>
-                                <td>
-                                    <div style="font-weight: 700; color: #0f172a;">{{ reg.ho_ten }}</div>
-                                    {% if reg.ten_rut_gon and reg.ten_rut_gon != reg.ho_ten %}
-                                    <div style="font-size: 11px; color: #64748b;">Tên gọi: {{ reg.ten_rut_gon }}</div>
-                                    {% endif %}
-                                </td>
-                                <td style="color: #475569;">{{ reg.created_at }}</td>
-                                <td>
-                                    <span style="font-weight: 600; color: #2563eb; background-color: #eff6ff; padding: 2px 8px; border-radius: 4px; border: 1px solid #dbeafe;">
-                                        {{ reg.selected_days }}
-                                    </span>
-                                                                        {% if reg.has_pending_change %}
-                                    <div style="font-size: 11px; color: #b45309; margin-top: 3px;">
-                                        Yêu cầu đổi (ngày trực): {{ reg.pending_selected_days }} (ca {{ reg.pending_session }})
-                                    </div>
-                                    {% endif %}
-                                </td>
-                                <td style="text-align: center;">
-                                    <span class="badge-status {{ reg.status_badge_class }}">
-                                        {{ reg.status_name }}
-                                    </span>
-                                    {% if reg.is_pending %}
-                                    <div style="font-size: 10px; color: #b45309; margin-top: 3px;">Chờ admin duyệt</div>
-                                    {% endif %}
-                                                                                      {% if reg.has_pending_change %}
-                                    <div style="font-size: 11px; color: #b45309; margin-top: 3px; font-weight: 600;">
-                                        Đổi sang: {{ reg.pending_selected_days }}
-                                    </div>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% else %}
-                <div style="padding: 12px; text-align: center; color: #94a3b8; font-size: 12px; font-style: italic;">
-                    Chưa có bản ghi đăng ký cho tuần này.
-                </div>
-                {% endif %}
-            </div>
         </div>
         {% endfor %}
+        {% if total_pages > 1 %}
+        <nav class="history-pagination" aria-label="Phân trang lịch sử trực">
+            <div class="history-pagination-summary">
+                Trang {{ current_page }}/{{ total_pages }} · Hiển thị {{ weeks_data|length }} trên {{ total_weeks }} tuần đã công bố
+            </div>
+            <div class="history-pagination-controls">
+                {% if current_page > 1 %}
+                <a class="history-page-btn" href="{{ url_for('admin_views.admin_history', month=selected_month, year=selected_year, page=current_page - 1) }}" aria-label="Trang trước">‹ Trước</a>
+                {% else %}
+                <span class="history-page-btn is-disabled" aria-disabled="true">‹ Trước</span>
+                {% endif %}
+                {% for page_number in range(1, total_pages + 1) %}
+                    {% if page_number == current_page %}
+                    <span class="history-page-btn is-current" aria-current="page">{{ page_number }}</span>
+                    {% else %}
+                    <a class="history-page-btn" href="{{ url_for('admin_views.admin_history', month=selected_month, year=selected_year, page=page_number) }}">{{ page_number }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if current_page < total_pages %}
+                <a class="history-page-btn" href="{{ url_for('admin_views.admin_history', month=selected_month, year=selected_year, page=current_page + 1) }}" aria-label="Trang sau">Sau ›</a>
+                {% else %}
+                <span class="history-page-btn is-disabled" aria-disabled="true">Sau ›</span>
+                {% endif %}
+            </div>
+        </nav>
+        {% endif %}
     {% else %}
         <div class="filter-card text-center py-5">
             <i class="mdi mdi-calendar-remove" style="font-size: 44px; color: #94a3b8;"></i>
-            <h5 class="mt-3 text-muted">Chưa có lịch nào được tạo trong tháng {{ selected_month }}/{{ selected_year }}</h5>
-            <p class="text-secondary" style="font-size: 13px;">Lịch sử chỉ hiển thị sau khi admin tạo và xác nhận lịch trực. Vào mục Đăng ký trực để duyệt và tạo lịch.</p>
+            <h5 class="mt-3 text-muted">Chưa có lịch Published trong tháng {{ selected_month }}/{{ selected_year }}</h5>
+            <p class="text-secondary" style="font-size: 13px;">Lịch sử chỉ hiển thị các lịch trực đã được admin công bố cho phía client.</p>
         </div>
     {% endif %}
 
@@ -711,44 +878,11 @@
 {% block scripts %}
 <script>
 function exportExcelScheduleMatrix() {
-    const month = document.getElementById('select-month').value;
-    const year = document.getElementById('select-year').value;
-    
-    const headers = ["TUẦN", "THỨ", "NGÀY TRỰC", "TÊN GỌI", "HỌ VÀ TÊN", "TRẠNG THÁI"];
-    const rows = [];
-
-    document.querySelectorAll('.week-block').forEach((weekBlock) => {
-        const weekBadge = weekBlock.querySelector('.week-badge') ? weekBlock.querySelector('.week-badge').innerText.trim() : 'Tuần';
-        const headersTh = weekBlock.querySelectorAll('.schedule-matrix-table th');
-        const cellsTd = weekBlock.querySelectorAll('.schedule-matrix-table td');
-
-        headersTh.forEach((th, idx) => {
-            const dayName = th.querySelector('.th-day-name') ? th.querySelector('.th-day-name').innerText.trim() : '';
-            const dayDate = th.querySelector('.th-day-date') ? th.querySelector('.th-day-date').innerText.trim().replace(/[()]/g, '') : '';
-            const td = cellsTd[idx];
-            
-            if (td) {
-                const cards = td.querySelectorAll('.personnel-card');
-                if (cards.length > 0) {
-                    cards.forEach(card => {
-                        const shortName = card.querySelector('.personnel-name') ? card.querySelector('.personnel-name').innerText.trim() : '';
-                        const fullName = card.querySelector('.personnel-gmail') ? card.querySelector('.personnel-gmail').innerText.trim() : '';
-                        const status = card.querySelector('.badge-status') ? card.querySelector('.badge-status').innerText.trim() : '';
-                        rows.push([weekBadge, dayName, dayDate, shortName, fullName, status]);
-                    });
-                } else {
-                    rows.push([weekBadge, dayName, dayDate, "(Trống lịch)", "--", "--"]);
-                }
-            }
-        });
-    });
-
-    let csvContent = "\uFEFF" + headers.join(",") + "\n" + rows.map(r => r.map(c => `"${c}"`).join(",")).join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `Lich_truc_ma_tran_T${month}_${year}.csv`;
-    link.click();
+    const url = new URL({{ url_for('admin_views.admin_history')|tojson }}, window.location.origin);
+    url.searchParams.set("month", document.getElementById("select-month").value);
+    url.searchParams.set("year", document.getElementById("select-year").value);
+    url.searchParams.set("export", "xlsx");
+    window.location.assign(url.toString());
 }
 async function reviewChange(regId, action) {
     try {

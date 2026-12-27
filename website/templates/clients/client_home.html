@@ -71,7 +71,7 @@
         align-items: center;
         gap: 8px;
         box-shadow: 0 4px 14px rgba(165, 196, 34, 0.35);
-        transition: all 0.2s ease;
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
         border: none;
     }
 
@@ -164,6 +164,7 @@
         width: 100%;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
     }
 
     .schedule-table-container {
@@ -360,6 +361,190 @@
         font-size: 12.5px;
         color: var(--text-secondary);
     }
+    /* Tablet: hiển thị 3 ngày mỗi hàng */
+@media (max-width: 991px) {
+    .schedule-scroll-wrapper {
+        overflow-x: visible;
+    }
+
+    .schedule-table-container {
+        min-width: 0;
+    }
+
+    .schedule-days-header.grid-7-days,
+    .schedule-columns-body {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .day-column-content {
+        min-width: 0;
+        padding: 10px 6px;
+    }
+}
+
+/* Điện thoại: mỗi ngày thành một thẻ riêng */
+@media (max-width: 575px) {
+    .schedule-days-header {
+        display: none;
+    }
+
+    .schedule-columns-body {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 12px;
+        min-height: 0;
+    }
+
+    .day-column-content,
+    .day-column-content:last-child {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px;
+    }
+
+    .day-column-content::before {
+        display: block;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #1e293b;
+        font-weight: 700;
+    }
+
+    .day-column-content:nth-child(1)::before { content: "Thứ 2"; }
+    .day-column-content:nth-child(2)::before { content: "Thứ 3"; }
+    .day-column-content:nth-child(3)::before { content: "Thứ 4"; }
+    .day-column-content:nth-child(4)::before { content: "Thứ 5"; }
+    .day-column-content:nth-child(5)::before { content: "Thứ 6"; }
+    .day-column-content:nth-child(6)::before { content: "Thứ 7"; }
+    .day-column-content:nth-child(7)::before { content: "Chủ Nhật"; }
+
+    .day-column-content.is-today-col::before {
+        content: "Thứ 4 · Hôm nay";
+    }
+}
+.schedule-view-toggle {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.schedule-view-btn {
+    padding: 7px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.schedule-view-btn:hover {
+    border-color: var(--brand-green);
+    box-shadow: 0 3px 10px rgba(165, 196, 34, 0.16);
+    transform: translateY(-1px);
+}
+
+.schedule-view-btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.schedule-view-btn.active {
+    background: var(--brand-green);
+    border-color: var(--brand-green);
+    color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .schedule-scroll-wrapper {
+        scroll-behavior: auto;
+    }
+}
+
+/* Dạng dọc */
+.schedule-card.is-vertical .schedule-scroll-wrapper {
+    overflow-x: visible;
+}
+
+.schedule-card.is-vertical .schedule-table-container {
+    min-width: 0;
+}
+
+.schedule-card.is-vertical .schedule-days-header {
+    display: none;
+}
+
+.schedule-card.is-vertical .schedule-columns-body {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px;
+    min-height: 0;
+}
+
+.schedule-card.is-vertical .day-column-content,
+.schedule-card.is-vertical .day-column-content:last-child {
+    min-width: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.schedule-card.is-vertical .day-column-content::before {
+    display: block;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #1e293b;
+    font-weight: 700;
+}
+
+.schedule-card.is-vertical .day-column-content:nth-child(1)::before { content: "Thứ 2"; }
+.schedule-card.is-vertical .day-column-content:nth-child(2)::before { content: "Thứ 3"; }
+.schedule-card.is-vertical .day-column-content:nth-child(3)::before { content: "Thứ 4"; }
+.schedule-card.is-vertical .day-column-content:nth-child(4)::before { content: "Thứ 5"; }
+.schedule-card.is-vertical .day-column-content:nth-child(5)::before { content: "Thứ 6"; }
+.schedule-card.is-vertical .day-column-content:nth-child(6)::before { content: "Thứ 7"; }
+.schedule-card.is-vertical .day-column-content:nth-child(7)::before { content: "Chủ Nhật"; }
+
+.schedule-card.is-vertical .day-column-content.is-today-col::before {
+    content: "Thứ 4 · Hôm nay";
+}
+
+/* giữ bảy cột và cho vuốt ngang khi màn hình hẹp */
+.schedule-card.is-horizontal .schedule-scroll-wrapper {
+    overflow-x: auto;
+}
+
+.schedule-card.is-horizontal .schedule-table-container {
+    min-width: 900px;
+}
+
+.schedule-card.is-horizontal .schedule-days-header.grid-7-days,
+.schedule-card.is-horizontal .schedule-columns-body {
+    grid-template-columns: repeat(7, minmax(120px, 1fr));
+    gap: 0;
+}
+
+.schedule-card.is-horizontal .schedule-days-header {
+    display: grid;
+}
+
+.schedule-card.is-horizontal .day-column-content {
+    border: 0;
+    border-right: 1px solid #f1f5f9;
+    border-radius: 0;
+    padding: 12px 8px;
+}
+
+.schedule-card.is-horizontal .day-column-content:last-child {
+    border-right: 0;
+}
+
+.schedule-card.is-horizontal .day-column-content::before {
+    display: none;
+}
 </style>
 {% endblock %}
 
@@ -383,31 +568,18 @@
     </div>
 
     <!-- Điều hướng tuần và trạng thái quân số -->
-    {%- set mock_schedule = {
-        'T2': ['Nguyễn Văn A', 'Trần Văn B'],
-        'T3': ['Lê Văn C'],
-        'T4': ['Phạm Văn D', 'Hoàng Văn E', 'Đỗ Văn F'],
-        'T5': ['Vũ Văn G'],
-        'T6': ['Bùi Văn H', 'Ngô Văn I'],
-        'T7': ['Dương Văn K'],
-        'CN': ['Lý Văn L', 'Hồ Văn M']
-    } -%}
-
-    {%- set total_count = namespace(value=0) -%}
-    {%- for d, lst in mock_schedule.items() -%}
-        {%- set total_count.value = total_count.value + lst|length -%}
-    {%- endfor -%}
-
     <div class="schedule-control-bar">
         <div class="week-nav">
-            <a href="?week=prev" class="week-btn" title="Tuần trước">
+            <a href="?offset={{ week_offset - 1 }}" class="week-btn" title="Tuần trước">
                 <i class="fas fa-chevron-left"></i> Tuần trước
             </a>
+
             <span class="current-week-label">
                 <i class="far fa-calendar-alt" style="color: var(--brand-green); margin-right: 5px;"></i>
-                Tuần Hiện Tại: Thứ Hai - Chủ Nhật
+                {{ schedule_week_label }}
             </span>
-            <a href="?week=next" class="week-btn" title="Tuần sau">
+
+            <a href="?offset={{ week_offset + 1 }}" class="week-btn" title="Tuần sau">
                 Tuần sau <i class="fas fa-chevron-right"></i>
             </a>
         </div>
@@ -415,13 +587,30 @@
         <div class="schedule-stats">
             <div class="stat-pill">
                 <i class="fas fa-users" style="color: var(--brand-green);"></i>
-                <span>Quân số tuần: <strong>{{ total_personnel if total_personnel is defined else total_count.value }} đồng chí</strong></span>
+                <span>Quân số tuần: <strong>{{ total_personnel|default(0) }} đồng chí</strong></span>
             </div>
         </div>
     </div>
 
     <!-- LỊCH GỘP CHUNG 1 NGÀY -->
     <div class="schedule-card">
+        <div class="schedule-view-toggle" role="group" aria-label="Chọn cách xem lịch">
+    <button
+        type="button"
+        class="schedule-view-btn active"
+        data-view="vertical"
+        aria-pressed="true">
+        Dọc
+    </button>
+
+    <button
+        type="button"
+        class="schedule-view-btn"
+        data-view="horizontal"
+        aria-pressed="false">
+        Ngang
+    </button>
+</div>
         <div class="schedule-scroll-wrapper">
             <div class="schedule-table-container">
 
@@ -476,8 +665,8 @@
                                 {% set current_day_list = sang_list + chieu_list %}
                             {% endif %}
                         {% else %}
-                            {# DỮ LIỆU GIẢ LẬP ĐỂ TEST GIAO DIỆN #}
-                            {% set current_day_list = mock_schedule[day] %}
+
+                            {% set current_day_list = [] %}
                         {% endif %}
 
                         {% if current_day_list and current_day_list|length > 0 %}
@@ -516,7 +705,7 @@
                 <div class="schedule-legend">
                     <div>
                         <i class="fas fa-users" style="color: var(--brand-green); margin-right: 6px;"></i>
-                        <span>Bảng phân công lịch trực ban dân quân (Dữ liệu thử nghiệm giao diện)</span>
+                        <span>Bảng phân công lịch trực ban dân quân</span>
                     </div>
                     <div>
                         <i class="fas fa-info-circle" style="color: var(--brand-green); margin-right: 4px;"></i>
@@ -533,14 +722,54 @@
 
 {% block scripts %}
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const todayColumn = document.querySelector('.day-column-content.is-today-col');
-        const scrollWrapper = document.querySelector('.schedule-scroll-wrapper');
-        
+    document.addEventListener("DOMContentLoaded", function () {
+        const scheduleCard = document.querySelector(".schedule-card");
+        const verticalButton = document.querySelector(
+            '.schedule-view-btn[data-view="vertical"]'
+        );
+        const horizontalButton = document.querySelector(
+            '.schedule-view-btn[data-view="horizontal"]'
+        );
+
+        if (!scheduleCard || !verticalButton || !horizontalButton) return;
+
+        function setViewMode(mode) {
+            const isVertical = mode === "vertical";
+
+            scheduleCard.classList.toggle("is-vertical", isVertical);
+            scheduleCard.classList.toggle("is-horizontal", !isVertical);
+
+            verticalButton.classList.toggle("active", isVertical);
+            horizontalButton.classList.toggle("active", !isVertical);
+
+            verticalButton.setAttribute("aria-pressed", String(isVertical));
+            horizontalButton.setAttribute("aria-pressed", String(!isVertical));
+
+            localStorage.setItem("scheduleViewMode", mode);
+        }
+
+        const savedMode = localStorage.getItem("scheduleViewMode");
+        const defaultMode = window.matchMedia("(max-width: 575px)").matches
+            ? "vertical"
+            : "horizontal";
+
+        setViewMode(savedMode || defaultMode);
+
+        verticalButton.addEventListener("click", function () {
+            setViewMode("vertical");
+        });
+
+        horizontalButton.addEventListener("click", function () {
+            setViewMode("horizontal");
+        });
+
+        const todayColumn = document.querySelector(".day-column-content.is-today-col");
+        const scrollWrapper = document.querySelector(".schedule-scroll-wrapper");
+
         if (todayColumn && scrollWrapper && window.innerWidth < 768) {
             scrollWrapper.scrollTo({
                 left: todayColumn.offsetLeft - 40,
-                behavior: 'smooth'
+                behavior: "smooth"
             });
         }
     });

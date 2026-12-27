@@ -122,7 +122,7 @@ class ScheduleAgent:
             if is_acc is True or is_acc == 1 or str(is_acc).lower() == "true":
                 u_id = r.get("user_id")
                 if u_id is not None:
-                    days = r.get("selected_days", []) or []
+                    days = r.get("selected_days_numeric") or r.get("selected_days", []) or [] #Prefer numeric days off,định dạng phía client là [T2,T3,T4],numeric sẽ dạng [3,4]
                     norm_days = [int(d) for d in days if str(d).isdigit()]
                     accepted_regs[u_id] = norm_days
                     accepted_regs[str(u_id)] = norm_days
