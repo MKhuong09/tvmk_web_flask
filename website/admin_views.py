@@ -165,9 +165,18 @@ def admin_home():
     year, week = get_year_week_num()
     schedule_obj = Schedule.get_schedule(year, week)
     current_schedule = schedule_obj.to_dict() if schedule_obj else {}
+    if schedule_obj:
+        start_date = datetime.fromisocalendar(current_schedule["year"], current_schedule["week"], 1)
+        current_schedule["start_date"] = start_date
+        current_schedule["end_date"] = start_date + timedelta(days=6)
+
     year, week = get_next_year_week_num()
     schedule_obj = Schedule.get_schedule(year, week)
     next_schedule = schedule_obj.to_dict() if schedule_obj else {}
+    if schedule_obj:
+        start_date = datetime.fromisocalendar(next_schedule["year"], next_schedule["week"], 1)
+        next_schedule["start_date"] = start_date
+        next_schedule["end_date"] = start_date + timedelta(days=6)
 
     return render_template(
         'admin/admin_home.html',

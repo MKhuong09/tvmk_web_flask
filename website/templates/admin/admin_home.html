@@ -1053,7 +1053,7 @@
         <div class="week-header d-flex justify-content-between align-items-center mb-3">
             <h3 class="week-title h5 m-0 fw-bold d-flex align-items-center gap-2">
                 <span class="badge week-badge bg-primary">
-                    Tuần {{ current_schedule.week }} Năm {{ current_schedule.year if current_schedule else 0 }}
+                    Tuần {{ current_schedule.week }} Năm {{ current_schedule.year if current_schedule else 0 }} ({{ current_schedule.start_date.strftime('%d/%m') if current_schedule else '??' }} - {{ current_schedule.end_date.strftime('%d/%m') if current_schedule else '??' }})
                 </span>
                 <span class="week-title-text">Lịch Trực Tuần Hiện Tại</span>
             </h3>
@@ -1083,7 +1083,7 @@
         <div class="week-header d-flex justify-content-between align-items-center mb-3">
             <h3 class="week-title h5 m-0 fw-bold d-flex align-items-center gap-2">
                 <span class="badge week-badge bg-secondary">
-                    Tuần {{ next_schedule.week }} Năm {{ next_schedule.year if next_schedule else 0 }}
+                    Tuần {{ next_schedule.week }} Năm {{ next_schedule.year if next_schedule else 0 }} ({{ next_schedule.start_date.strftime('%d/%m') if next_schedule else '??' }} - {{ next_schedule.end_date.strftime('%d/%m') if next_schedule else '??' }})
                 </span>
                 <span class="week-title-text">Lịch Trực Tuần Tiếp Theo</span>
             </h3>

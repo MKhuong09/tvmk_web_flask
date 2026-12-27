@@ -50,7 +50,7 @@ def home():
 
     schedule_data = schedule_docs[0].to_dict() or {} if schedule_docs else {}
     schedule_week_label = (
-        f"Lịch trực tuần {target_week}/{target_year}"
+        f"Lịch trực tuần {target_week}/{target_year}({(target_date - timedelta(days=target_date.weekday())).strftime('%d/%m')} - {(target_date + timedelta(days=6 - target_date.weekday())).strftime('%d/%m')})"
         if schedule_data
         else "Chưa có lịch trực được tạo"
     )
