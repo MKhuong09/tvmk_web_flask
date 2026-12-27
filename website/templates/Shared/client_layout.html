@@ -4,7 +4,7 @@
     <title>{% block title %}Lịch trực dân quân ấp 27 - Ban CHQS Ấp 27{% endblock %}</title>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=Edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Hệ thống quản lý và đăng ký lịch điều động trực ban Dân quân tự vệ Ấp 27">
 
     <!-- CSS Framework & Plugins -->
@@ -139,6 +139,123 @@
             transform: translateY(-1px);
         }
 
+        /*User Dropdown adaptation:  grouped profile menu */
+        .account-menu-trigger {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            max-width: 220px;
+            padding: 7px 14px !important;
+            white-space: nowrap;
+        }
+
+        .account-trigger-copy {
+            display: inline-flex;
+            align-items: center;
+            min-width: 0;
+            max-width: 150px;
+            line-height: 1;
+        }
+
+        .account-trigger-copy strong {
+            display: block;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .account-avatar,
+        .account-menu-avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            color: #fff;
+            background: var(--brand-green-dark);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .account-dropdown-menu {
+            width: 310px;
+            max-width: calc(100vw - 24px);
+            padding: 8px !important;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
+        }
+
+        .account-menu-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            margin-bottom: 4px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .account-menu-avatar {
+            width: 40px;
+            height: 40px;
+            font-size: 16px;
+            background: var(--brand-green);
+        }
+
+        .account-menu-identity {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            min-width: 0;
+            gap: 2px;
+        }
+
+        .account-menu-identity strong {
+            color: #1e293b;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .account-menu-identity small {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .account-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex: 0 0 auto;
+            padding: 4px 7px;
+            border-radius: 999px;
+            background: #f4f8e6;
+            color: var(--brand-green-dark);
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .account-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        .account-dropdown-menu .dropdown-divider {
+            margin: 7px 4px;
+        }
         /* ĐỊNH NGHĨA DROPDOWN CHUẨN XÁC */
         .navbar-nav .dropdown {
             position: relative;
@@ -165,6 +282,25 @@
             display: block;
         }
 
+        /* Give the account menu a quiet entrance on desktop. */
+        .navbar-nav .dropdown > .account-dropdown-menu {
+            display: block;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+        }
+
+        .navbar-nav .dropdown:hover > .account-dropdown-menu,
+        .navbar-nav .dropdown:focus-within > .account-dropdown-menu,
+        .navbar-nav .dropdown.open > .account-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
         /* KHẮC PHỤC LỖI NỀN NÚT BẮM CHO CÁC MỤC TRONG MENU */
         .navbar-nav .dropdown-menu > li > a {
             background-color: transparent !important;
@@ -180,17 +316,32 @@
             font-size: 13.5px;
             font-weight: 600;
             width: 100%;
+            transition: background-color 160ms ease, color 160ms ease, padding-left 160ms ease;
         }
 
         .navbar-nav .dropdown-menu > li > a:hover {
             background-color: var(--brand-green-subtle) !important;
             color: var(--brand-green-dark) !important;
+            padding-left: 22px !important;
         }
 
         /* Riêng mục Đăng xuất giữ hiệu ứng màu đỏ khi hover */
         .navbar-nav .dropdown-menu > li:last-child > a:hover {
             background-color: #fee2e2 !important;
             color: #ef4444 !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            header.navbar .navbar-collapse {
+                transition: none !important;
+            }
         }
 
         .dropdown-divider {
@@ -204,18 +355,19 @@
             min-height: 480px;
         }
 
-        /* NÂNG CẤP FOOTER CHUYÊN NGHIỆP */
         .site-footer {
             background-color: var(--footer-bg);
             color: var(--footer-text);
             font-size: 13.5px;
             line-height: 1.6;
             margin-top: auto;
+            padding: 0;
             border-top: 3px solid var(--brand-green);
         }
 
         .footer-top {
-            padding: 50px 0 35px 0;
+            padding: 42px 0 28px;
+            background-color: var(--footer-bg);
         }
 
         .footer-heading {
@@ -474,6 +626,219 @@
             align-items: center;
             justify-content: center;
         }
+       @media (max-width: 767px) {
+    header.navbar > .container,
+    header.navbar > .container-fluid {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    header.navbar .navbar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        float: none !important;
+        width: 100%;
+        min-height: 50px;
+        margin: 0;
+    }
+
+    header.navbar .navbar-header::before,
+    header.navbar .navbar-header::after {
+        display: none;
+        content: none;
+    }
+
+    header.navbar .navbar-brand {
+        order: 1;
+        display: inline-flex !important;
+        align-items: center;
+        float: none !important;
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: calc(100% - 60px);
+        height: 50px;
+        margin: 0 !important;
+        padding: 10px 0 !important;
+        white-space: nowrap;
+    }
+
+    header.navbar .navbar-toggle {
+        order: 2;
+        display: block;
+        float: none !important;
+        flex: 0 0 auto;
+        margin: 0 0 0 8px !important;
+    }
+
+    header.navbar .navbar-collapse {
+        display: block !important;
+        position: relative !important;
+        clear: both;
+        width: 100%;
+        height: auto !important;
+        max-height: 0 !important;
+        overflow: hidden !important;
+        opacity: 0;
+        visibility: hidden;
+        transition: max-height 260ms ease, opacity 180ms ease, visibility 180ms ease;
+    }
+
+    header.navbar .navbar-collapse.in {
+        max-height: calc(100vh - 70px) !important;
+        max-height: calc(100dvh - 70px) !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        opacity: 1;
+        visibility: visible;
+    }
+
+    header.navbar .navbar-nav,
+    header.navbar .navbar-nav.navbar-right {
+        display: block;
+        float: none !important;
+        width: 100%;
+        margin: 7px 0;
+    }
+
+    header.navbar .navbar-nav > li {
+        display: block;
+        float: none !important;
+        width: 100%;
+    }
+
+    header.navbar .navbar-nav > li > a {
+        display: block !important;
+        padding: 10px 15px !important;
+    }
+
+    header.navbar .navbar-nav > li > .user-dropdown-btn {
+        display: inline-flex !important;
+        align-items: center;
+        max-width: calc(100% - 30px);
+        margin: 4px 15px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    header.navbar .navbar-nav .dropdown {
+        position: static;
+    }
+
+    header.navbar .navbar-nav .dropdown-menu {
+        position: static;
+        float: none;
+        display: none;
+        width: calc(100% - 30px);
+        min-width: 0;
+        max-height: 55vh;
+        margin: 6px 15px 8px;
+        overflow-y: auto;
+        box-shadow: none;
+        border-radius: 8px;
+    }
+
+    header.navbar .navbar-nav .dropdown.open > .dropdown-menu {
+        display: block;
+    }
+
+    header.navbar .navbar-nav .dropdown:not(.open):hover > .dropdown-menu {
+        display: none;
+    }
+        .sticky-wrapper:has(.navbar-collapse.in) {
+        height: auto !important;
+    }
+
+    header.navbar .navbar-header {
+        position: relative;
+        width: 100%;
+    }
+
+    header.navbar .navbar-brand {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+    }
+
+    header.navbar .navbar-brand > span:last-child {
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    header.navbar .navbar-toggle {
+        position: absolute;
+        top: 8px;
+        right: 0;
+        margin: 0 !important;
+    }
+}
+    @media (max-width: 767px) {
+        header.navbar .navbar-nav .account-dropdown-menu {
+            position: fixed !important;
+            top: 0 !important;
+            right: auto !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            width: min(320px, 88vw) !important;
+            max-width: 88vw !important;
+            height: 100vh;
+            height: 100dvh;
+            max-height: 100vh !important;
+            margin: 0 !important;
+            padding: 14px !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            border: 1px solid #e2e8f0;
+            border-left: 0;
+            border-radius: 0 16px 16px 0 !important;
+            box-shadow: 8px 0 28px rgba(15, 23, 42, 0.18) !important;
+            display: block !important;
+            transform: translateX(-105%);
+            visibility: hidden;
+            pointer-events: none;
+            transition: transform 0.25s ease, visibility 0.25s ease;
+            z-index: 12000;
+        }
+
+        header.navbar .navbar-nav .dropdown.mobile-drawer-open > .account-dropdown-menu {
+            transform: translateX(0);
+            visibility: visible;
+            pointer-events: auto;
+        }
+    }
+        @media (max-width: 767px) {
+            .site-footer {
+                padding: 0;
+            }
+
+            .site-footer .footer-top {
+                padding: 30px 0 18px;
+            }
+
+            .site-footer .footer-top .row > [class*="col-"] {
+                margin-bottom: 18px;
+            }
+
+            .site-footer .footer-top .row > [class*="col-"]:last-child {
+                margin-bottom: 0;
+            }
+
+            .site-footer .footer-bottom {
+                padding: 16px 0;
+            }
+
+            .site-footer .footer-bottom-links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 14px;
+            }
+
+            .site-footer .footer-bottom-links a {
+                margin-left: 0;
+            }
+        }
     </style>
    
     {% block styles %}{% endblock %}
@@ -492,7 +857,7 @@
         <div class="container">
 
             <div class="navbar-header">
-                <button class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse" aria-label="Toggle Navigation">
+                <button class="navbar-toggle collapsed" data-toggle="collapse" data-target="#clientNavigation" aria-label="Toggle Navigation" aria-controls="clientNavigation" aria-expanded="false">
                     <span class="icon icon-bar"></span>
                     <span class="icon icon-bar"></span>
                     <span class="icon icon-bar"></span>
@@ -504,24 +869,36 @@
                 </a>
             </div>
 
-            <div class="collapse navbar-collapse">
+            <div class="collapse navbar-collapse" id="clientNavigation">
                 <ul class="nav navbar-nav navbar-right">
                     <li class="active"><a href="{{ url_for('client_views.home') }}">Trang chủ</a></li>
                     <li><a href="{{ url_for('client_views.client_shift') }}">Đăng ký lịch làm</a></li>
                     
                     <li class="dropdown">
                         {% if current_user and current_user.is_authenticated %}
-                            <a class="dropdown-toggle user-dropdown-btn" style="cursor: pointer;">
-                                <i class="fas fa-user-shield" style="margin-right: 6px;"></i>
-                                Xin chào, {{ current_user.user_name }} 
-                                
+                            <a class="dropdown-toggle user-dropdown-btn account-menu-trigger"
+                               data-toggle="dropdown"
+                               aria-haspopup="true"
+                               aria-expanded="false"
+                               style="cursor: pointer;">
+                                <span class="account-avatar" aria-hidden="true">{{ current_user.user_name[:1]|upper if current_user.user_name else 'U' }}</span>
+                                <span class="account-trigger-copy">
+                                    <strong>{{ current_user.user_name }}</strong>
+                                </span>
                                 {% if unread_count and unread_count > 0 %}
                                     <span class="pulsing-circle" title="Bạn có {{ unread_count }} thông báo mới"></span>
                                 {% endif %}
-                                
-                                <i class="fa fa-caret-down" style="margin-left: 6px;"></i>
+                                <i class="fa fa-caret-down" aria-hidden="true"></i>
                             </a>
-                            <ul class="dropdown-menu">
+                            <ul class="dropdown-menu account-dropdown-menu">
+                                <li class="account-menu-header">
+                                    <span class="account-menu-avatar" aria-hidden="true">{{ current_user.user_name[:1]|upper if current_user.user_name else 'U' }}</span>
+                                    <span class="account-menu-identity">
+                                        <strong>{{ current_user.user_name }}</strong>
+                                        <small>Tài khoản trực ban</small>
+                                    </span>
+                                    <span class="account-status">Đang hoạt động</span>
+                                </li>
                                 <li>
                                     <a href="{{ url_for('client_views.update_profile') }}">
                                         <span><i class="fa fa-user-circle" style="color: var(--brand-green); margin-right: 8px;"></i> Thông tin cá nhân</span>
@@ -687,6 +1064,82 @@
     <script src="/Content/Web/js/smoothscroll.js"></script>
     <script src="/Content/Web/js/custom.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
+    <script>
+        (function initClientAccountDrawer() {
+            const navToggle = document.querySelector('header.navbar .navbar-toggle');
+            const navCollapse = document.querySelector('header.navbar .navbar-collapse');
+            const accountTrigger = document.querySelector('header.navbar .account-menu-trigger');
+            const accountDropdown = accountTrigger && accountTrigger.closest('.dropdown');
+
+            function setMobileNavOpen(isOpen) {
+                if (!navToggle || !navCollapse) return;
+                navCollapse.classList.toggle('in', isOpen);
+                navToggle.classList.toggle('collapsed', !isOpen);
+                navToggle.setAttribute('aria-expanded', String(isOpen));
+            }
+
+            if (navToggle && navCollapse) {
+                navToggle.addEventListener('click', function (event) {
+                    if (window.innerWidth > 767) return;
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    setMobileNavOpen(!navCollapse.classList.contains('in'));
+                }, true);
+
+                navCollapse.addEventListener('click', function (event) {
+                    const link = event.target.closest('a');
+                    if (window.innerWidth <= 767 && link && !link.classList.contains('account-menu-trigger')) {
+                        setMobileNavOpen(false);
+                    }
+                });
+
+                document.addEventListener('click', function (event) {
+                    if (window.innerWidth <= 767 && navCollapse.classList.contains('in') &&
+                        !navCollapse.contains(event.target) && !navToggle.contains(event.target)) {
+                        setMobileNavOpen(false);
+                    }
+                });
+            }
+
+            if (!accountTrigger || !accountDropdown) return;
+
+            function closeAccountDrawer() {
+                if (!accountTrigger || !accountDropdown) return;
+                accountDropdown.classList.remove('mobile-drawer-open');
+                accountTrigger.setAttribute('aria-expanded', 'false');
+            }
+
+            if (accountTrigger && accountDropdown) {
+                accountTrigger.addEventListener('click', function (event) {
+                    if (window.innerWidth > 767) return;
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    const isOpen = accountDropdown.classList.toggle('mobile-drawer-open');
+                    accountTrigger.setAttribute('aria-expanded', String(isOpen));
+                }, true);
+
+                document.addEventListener('click', function (event) {
+                    if (window.innerWidth <= 767 && !accountDropdown.contains(event.target)) {
+                        closeAccountDrawer();
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeAccountDrawer();
+                    setMobileNavOpen(false);
+                }
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 767) {
+                    closeAccountDrawer();
+                    setMobileNavOpen(false);
+                }
+            });
+        })();
+    </script>
 
     <script>
         setTimeout(function() {

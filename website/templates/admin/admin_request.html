@@ -29,11 +29,14 @@
     }
     .custom-table-container {
         border-radius: 8px;
-        overflow: hidden;
+        overflow-x: auto;
+        overflow-y: hidden;
         border: 1px solid #eaecf4;
+        -webkit-overflow-scrolling: touch;
     }
     .custom-table {
         width: 100%;
+        min-width: 900px;
         margin-bottom: 0 !important;
         vertical-align: middle;
         border-collapse: collapse;

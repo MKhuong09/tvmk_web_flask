@@ -1,6 +1,21 @@
 {% extends "Shared/client_layout.html" %}
 
 {% block content %}
+<style>
+    .client-history-table-scroll {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 767px) {
+        .client-history-table-scroll > .table {
+            min-width: 560px;
+        }
+    }
+</style>
+
 <div class="container" style="padding-top: 100px; padding-bottom: 50px;">
     <h2 class="mb-4">Lịch sử đăng ký</h2>
 
@@ -10,6 +25,7 @@
             <h5 class="mb-0" style="color: white;">Lịch trực sắp tới</h5>
         </div>
         <div class="card-body p-0">
+            <div class="client-history-table-scroll" role="region" aria-label="Lịch trực sắp tới, vuốt ngang để xem đủ cột" tabindex="0">
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>
@@ -52,6 +68,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 
@@ -61,6 +78,7 @@
             <h5 class="mb-0" style="color: white;">Lịch sử lịch trực</h5>
         </div>
         <div class="card-body p-0">
+            <div class="client-history-table-scroll" role="region" aria-label="Lịch sử lịch trực, vuốt ngang để xem đủ cột" tabindex="0">
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>
@@ -92,6 +110,7 @@
 {% endfor %}
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 </div>
