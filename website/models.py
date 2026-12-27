@@ -302,7 +302,7 @@ class Schedule:
             for d in (days or [])
             if isinstance(d, str) and d.strip().upper() in day_map
         ]
-    agent = ScheduleAgent(all_role_2_users, registrations, NumOfSchedDays=7, NumOfUsersPerDay=2)
+    agent = ScheduleAgent(all_role_2_users, registrations, NumOfSchedDays=7, NumOfUsersPerDay=3)
     daily_schedule = agent.generate_schedule()  # Calls solver method below
 
     if not daily_schedule:
@@ -347,7 +347,7 @@ class Schedule:
       registrations = Registration.get_current_week()
       registrations = Registration.get_year_week(year, week)
       
-      agent = ScheduleAgent(all_role_2_users, registrations, NumOfSchedDays=7, NumOfUsersPerDay=2)
+      agent = ScheduleAgent(all_role_2_users, registrations, NumOfSchedDays=7, NumOfUsersPerDay=3)
       daily_schedule = agent.generate_schedule()  # Calls solver method below
 
       if not daily_schedule:

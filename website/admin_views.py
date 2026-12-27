@@ -7,7 +7,7 @@ from flask_login import login_required, current_user
 from flask import send_file
 
 from .models import User, Registration, Status, Schedule, db
-from algorithms.schedule_agent import DayOfWeek, ScheduleAgent, convert_day_to_numeric
+from algorithms.schedule_agent import DayOfWeek, ScheduleAgent, convert_day_to_numeric, convert_numeric_to_day
 
 # from sqlalchemy import func
 from datetime import datetime, timedelta

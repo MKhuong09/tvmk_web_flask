@@ -312,7 +312,52 @@
             }
             .main-wrapper {
                 margin-left: 0 !important;
-                padding: 14px;
+                padding: 14px 12px 24px;
+            }
+
+            .topbar {
+                padding: 0 10px;
+                gap: 8px;
+            }
+
+            .brand-logo-text {
+                min-width: 0;
+                margin-left: 0;
+                font-size: 1rem;
+                letter-spacing: -0.3px;
+            }
+
+            .brand-logo-text > span:first-child {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .brand-badge {
+                display: none;
+            }
+
+            .topbar-actions {
+                gap: 4px;
+            }
+
+            .btn-header-pill {
+                padding: 6px 8px;
+            }
+
+            .sidebar {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .brand-logo-text {
+                font-size: 0.88rem;
+            }
+
+            .btn-toggle-sidebar {
+                width: 34px;
+                height: 34px;
             }
         }
     </style>
@@ -524,10 +569,6 @@
         .container-fluid {
             padding-left: 10px !important;
             padding-right: 10px !important;
-        }
-        /* Ẩn bớt sidebar mặc định của web trên màn hình nhỏ nếu cần thiết */
-        .sidebar {
-            display: none; 
         }
     }
 
