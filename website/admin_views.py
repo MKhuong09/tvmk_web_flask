@@ -143,10 +143,15 @@ def admin_home():
 
     # Tính số người ĐÃ đăng ký (số lượt đăng ký duy nhất dựa trên user_id)
     registered_user_ids = {r.user_id for r in registrations if hasattr(r, 'user_id')}
+    # Count only current-week registrations from the dashboard roster.
+    current_year, current_week = get_year_week_num()
+    roster_ids = {u["id"] for u in all_users}
     registered_user_ids.update(
     r.get("user_id")
     for r in registrations
     if isinstance(r, dict) and r.get("user_id")
+    and (r.get("year"), r.get("week")) == (current_year, current_week)
+    and r["user_id"] in roster_ids
 )
     registered_count = len(registered_user_ids)
     # Số người CHƯA đăng ký

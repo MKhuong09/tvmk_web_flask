@@ -5,7 +5,7 @@ from google.cloud.firestore import Query  # Import trực tiếp Query từ goog
 from typing import Any, cast
 from google.cloud.firestore_v1.client import Client as FirestoreClient
 from google.cloud.firestore_v1.base_query import FieldFilter
-
+from collections import Counter
 
 from firebase_admin import firestore
 from website.utils import send_mail_based_on_admin_config
@@ -96,7 +96,46 @@ def home():
         for day_list in schedule_by_day.values()
         for name in day_list
     }
+    name_parts = {
+        name: name.split() or ["Thành viên"]
+        for name in unique_users_in_week
+    }
 
+    # Đếm số người trùng tên trong tuần
+    name_counts = Counter(
+        parts[-1].casefold()
+        for parts in name_parts.values()
+    )
+
+    display_names = {}
+
+    for name, parts in name_parts.items():
+        if name.strip() == "Thành viên" or not name.strip():
+            display_names[name] = "Thành viên"
+            continue
+
+        first_name = parts[-1]
+        family_name = parts[0]
+
+        if name_counts[first_name.casefold()] > 1 and len(parts) > 1:
+            display_names[name] = f"{family_name} {first_name}"
+        else:
+            display_names[name] = first_name
+
+    # Nếu trùng cả họ và tên thì giữ họ tên đầy đủ
+    duplicate_counts = Counter(
+        value.casefold() for value in display_names.values()
+    )
+
+    for name, value in display_names.items():
+        if duplicate_counts[value.casefold()] > 1:
+            display_names[name] = name
+
+    # Cập nhật tên hiển thị trên giao diện
+    schedule_by_day = {
+        day: [display_names[name] for name in names]
+        for day, names in schedule_by_day.items()
+    }
     return render_template(
         "clients/client_home.html",
         user=current_user,

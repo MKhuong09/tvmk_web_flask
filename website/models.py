@@ -297,7 +297,7 @@ class Schedule:
           raw = reg.get("selected_days", "")
           days = raw.split(",") if isinstance(raw, str) else raw
 
-        reg["selected_days_numeric"] = [
+          reg["selected_days_numeric"] = [
             day_map[d.strip().upper()]
             for d in (days or [])
             if isinstance(d, str) and d.strip().upper() in day_map
@@ -346,7 +346,40 @@ class Schedule:
       
       registrations = Registration.get_current_week()
       registrations = Registration.get_year_week(year, week)
-      
+
+            # Bổ sung hỗ trợ dữ liệu đăng ký cũ
+      legacy_docs = (
+          db.collection("registrations")
+          .where("week_year", "==", year)
+          .where("week_number", "==", week)
+          .stream()
+      )
+
+      existing_ids = {reg["id"] for reg in registrations}
+
+      for doc in legacy_docs:
+          if doc.id not in existing_ids:
+              reg = doc.to_dict() or {}
+              reg["id"] = doc.id
+              registrations.append(reg)
+              existing_ids.add(doc.id)
+
+      # Chuẩn hóa ngày nghỉ trước khi tạo lại lịch
+      day_map = {
+          "T2": 1, "T3": 2, "T4": 3,
+          "T5": 4, "T6": 5, "T7": 6, "CN": 7
+      }
+
+      for reg in registrations:
+          if not reg.get("selected_days_numeric"):
+              raw = reg.get("selected_days", "")
+              days = raw.split(",") if isinstance(raw, str) else raw
+
+              reg["selected_days_numeric"] = [
+                  day_map[d.strip().upper()]
+                  for d in (days or [])
+                  if isinstance(d, str) and d.strip().upper() in day_map
+              ] 
       agent = ScheduleAgent(all_role_2_users, registrations, NumOfSchedDays=7, NumOfUsersPerDay=3)
       daily_schedule = agent.generate_schedule()  # Calls solver method below
 
