@@ -15,16 +15,18 @@
 
 
     // Owl Carousel
-    $('.owl-carousel').owlCarousel({
-      animateOut: 'fadeOut',
-      items:1,
-      loop:true,
-      autoplay:true,
-    })
+    if ($.fn.owlCarousel) {
+      $('.owl-carousel').owlCarousel({
+        animateOut: 'fadeOut',
+        items:1,
+        loop:true,
+        autoplay:true,
+      });
+    }
 
 
     // PARALLAX EFFECT
-    $.stellar();  
+    if ($.stellar) $.stellar();
 
 
     // SMOOTHSCROLL
@@ -40,6 +42,6 @@
 
 
     // WOW ANIMATION
-    new WOW({ mobile: false }).init();
+    if (window.WOW) new WOW({ mobile: false }).init();
 
 })(jQuery);

@@ -312,7 +312,52 @@
             }
             .main-wrapper {
                 margin-left: 0 !important;
-                padding: 14px;
+                padding: 14px 12px 24px;
+            }
+
+            .topbar {
+                padding: 0 10px;
+                gap: 8px;
+            }
+
+            .brand-logo-text {
+                min-width: 0;
+                margin-left: 0;
+                font-size: 1rem;
+                letter-spacing: -0.3px;
+            }
+
+            .brand-logo-text > span:first-child {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .brand-badge {
+                display: none;
+            }
+
+            .topbar-actions {
+                gap: 4px;
+            }
+
+            .btn-header-pill {
+                padding: 6px 8px;
+            }
+
+            .sidebar {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .brand-logo-text {
+                font-size: 0.88rem;
+            }
+
+            .btn-toggle-sidebar {
+                width: 34px;
+                height: 34px;
             }
         }
     </style>
@@ -437,26 +482,83 @@
         });
     </script>
     {% block scripts %}{% endblock %}
-    <div class="mobile-bottom-nav d-md-none fixed-bottom bg-white border-top shadow-sm py-2 px-1 d-flex justify-content-around align-items-center" style="z-index: 1050;">
-    <a href="/admin/home" class="text-primary text-center text-decoration-none" style="font-size: 11px; flex: 1;">
-        <i class="fas fa-home fa-lg d-block mb-1"></i>Tổng quan
-    </a>
-    <a href="/admin/history" class="text-muted text-center text-decoration-none" style="font-size: 11px; flex: 1;">
-        <i class="fas fa-calendar-alt fa-lg d-block mb-1"></i>Lịch trực
-    </a>
-    <a href="/admin/request" class="text-muted text-center text-decoration-none" style="font-size: 11px; flex: 1;">
-        <i class="fas fa-clipboard-list fa-lg d-block mb-1"></i>Yêu cầu
-    </a>
-    <a href="/admin/scheduleList" class="text-muted text-center text-decoration-none" style="font-size: 11px; flex: 1;">
-        <i class="fas fa-users fa-lg d-block mb-1"></i>Nhân sự
-    </a>
-    <a href="/admin/usershift" class="text-muted text-center text-decoration-none" style="font-size: 11px; flex: 1;">
-        <i class="fas fa-user-cog fa-lg d-block mb-1"></i>Cài đặt
-    </a>
-</div>
+    <nav class="mobile-bottom-nav d-md-none fixed-bottom" aria-label="Điều hướng quản trị">
+        <a href="/admin/home" class="mobile-nav-item {{ 'active' if request.path == '/admin/home' else '' }}" {% if request.path == '/admin/home' %}aria-current="page"{% endif %}>
+            <i class="fas fa-home" aria-hidden="true"></i><span>Tổng quan</span>
+        </a>
+        <a href="/admin/history" class="mobile-nav-item {{ 'active' if request.path == '/admin/history' else '' }}" {% if request.path == '/admin/history' %}aria-current="page"{% endif %}>
+            <i class="fas fa-calendar-alt" aria-hidden="true"></i><span>Lịch sử trực</span>
+        </a>
+        <a href="/admin/request" class="mobile-nav-item {{ 'active' if request.path == '/admin/request' else '' }}" {% if request.path == '/admin/request' %}aria-current="page"{% endif %}>
+            <i class="fas fa-clipboard-list" aria-hidden="true"></i><span>Yêu cầu</span>
+        </a>
+        <a href="/admin/scheduleList" class="mobile-nav-item {{ 'active' if request.path == '/admin/scheduleList' else '' }}" {% if request.path == '/admin/scheduleList' %}aria-current="page"{% endif %}>
+            <i class="fas fa-users" aria-hidden="true"></i><span>Nhân sự</span>
+        </a>
+        <a href="/admin/usershift" class="mobile-nav-item {{ 'active' if request.path == '/admin/usershift' else '' }}" {% if request.path == '/admin/usershift' %}aria-current="page"{% endif %}>
+            <i class="fas fa-user-cog" aria-hidden="true"></i><span>Cài đặt</span>
+        </a>
+    </nav>
 
 <!-- 2. CSS bổ trợ tối ưu hiển thị Mobile -->
 <style>
+    .mobile-bottom-nav {
+        z-index: 1050;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        gap: 4px;
+        min-height: 68px;
+        padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.98);
+        border-top: 1px solid #dbe4f0;
+        box-shadow: 0 -5px 18px rgba(15, 23, 42, 0.09);
+        backdrop-filter: blur(12px);
+    }
+
+    .mobile-bottom-nav .mobile-nav-item {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 50px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 6px 3px;
+        border-radius: 12px;
+        color: #64748b;
+        text-align: center;
+        text-decoration: none;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.15;
+        transition: color .18s ease, background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item i {
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item:hover,
+    .mobile-bottom-nav .mobile-nav-item:focus-visible {
+        color: #1749d8;
+        background: #eef3ff;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item:focus-visible {
+        outline: 2px solid #6d91ff;
+        outline-offset: 1px;
+    }
+
+    .mobile-bottom-nav .mobile-nav-item.active {
+        color: #fff;
+        background: linear-gradient(145deg, #2563eb, #1749d8);
+        box-shadow: 0 4px 11px rgba(23, 73, 216, .25);
+        transform: translateY(-2px);
+    }
+
     @media (max-width: 768px) {
         /* Đẩy nội dung lên để không bị thanh điều hướng đáy che khuất */
         body {
@@ -468,10 +570,11 @@
             padding-left: 10px !important;
             padding-right: 10px !important;
         }
-        /* Ẩn bớt sidebar mặc định của web trên màn hình nhỏ nếu cần thiết */
-        .sidebar {
-            display: none; 
-        }
+    }
+
+    @media (max-width: 380px) {
+        .mobile-bottom-nav { gap: 2px; padding-left: 5px; padding-right: 5px; }
+        .mobile-bottom-nav .mobile-nav-item { font-size: 9px; }
     }
 </style>
 </body>

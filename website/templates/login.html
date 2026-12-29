@@ -340,6 +340,307 @@
       margin: 14px 0 16px 0;
     }
     .terms-row a { color: #34d399; text-decoration: none; font-weight: 600; }
+    .auth-switch { display: none; }
+  @media (max-width: 700px) {
+  body {
+    min-height: 100vh;
+    padding: 76px 12px 20px;
+    justify-content: center;
+  }
+
+  .top-header {
+    top: 16px;
+    left: 18px;
+  }
+
+  .auth-container {
+    width: 100%;
+    max-width: 540px;
+    min-height: 500px;
+    border-radius: 22px;
+  }
+
+  .form-box {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    padding: 24px 18px;
+    overflow-y: auto;
+  }
+
+  .sign-in-box {
+    left: 0;
+    display: flex;
+  }
+
+  .sign-up-box {
+    right: 0;
+    display: flex;
+  }
+
+  .auth-container.right-panel-active .sign-in-box {
+    transform: translateX(-20%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .auth-container.right-panel-active .sign-up-box {
+    transform: translateX(0);
+    opacity: 1;
+    z-index: 5;
+    pointer-events: auto;
+  }
+
+  .overlay-container {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    transform: none;
+  }
+
+  .overlay {
+    height: 100%;
+  }
+
+  .overlay-panel {
+    padding: 24px 16px;
+  }
+
+  .overlay-panel h2 {
+    font-size: 22px !important;
+  }
+
+  .overlay-panel p {
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+  }
+
+  .btn-slide-white {
+    padding: 10px 16px;
+  }
+}
+@media (max-width: 700px) {
+  .auth-container.right-panel-active {
+    height: 700px;
+    min-height: 700px;
+  }
+
+  .auth-container.right-panel-active .sign-up-box {
+    justify-content: flex-start;
+    padding-top: 28px;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 700px) {
+  body .auth-container,
+  body .auth-container.right-panel-active {
+    height: 620px;
+    min-height: 620px;
+  }
+
+  body .auth-container .form-box {
+    justify-content: flex-start;
+    padding: 30px 16px 20px;
+  }
+
+  .form-box h1 {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  .form-box p.subtitle {
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  .input-group {
+    margin-bottom: 9px;
+  }
+
+  .input-box input {
+    padding-top: 9px;
+    padding-bottom: 9px;
+    font-size: 12px;
+  }
+
+  .terms-row {
+    margin: 8px 0 10px;
+    font-size: 10px;
+  }
+
+  .btn-submit {
+    margin-top: 4px;
+    padding: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    justify-content: flex-start;
+    padding: 76px 12px 24px;
+  }
+
+  .top-header {
+    right: 18px;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    font-size: 19px;
+  }
+
+  .brand-name {
+    font-size: 17px;
+  }
+
+  .brand-tag {
+    font-size: 9px;
+    padding: 3px 7px;
+  }
+
+  .auth-container,
+  .auth-container.right-panel-active {
+    width: 100% !important;
+    max-width: 440px;
+    height: auto !important;
+    min-height: 0 !important;
+    border-radius: 20px;
+  }
+
+  body .auth-container > .form-box {
+    position: relative !important;
+    inset: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0;
+    padding: 24px 20px;
+    overflow: visible;
+    transform: none !important;
+    transition: none;
+  }
+
+  body .auth-container .sign-in-box {
+    display: flex;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  body .auth-container .sign-up-box {
+    display: none !important;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  body .auth-container.right-panel-active .sign-in-box {
+    display: none !important;
+  }
+
+  body .auth-container.right-panel-active .sign-up-box {
+    display: flex !important;
+    padding-top: 24px;
+  }
+
+  body .auth-container .overlay-container {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .auth-switch {
+    display: block;
+    width: 100%;
+    margin: 16px 0 2px;
+    padding: 10px 12px;
+    color: #a7f3d0;
+    background: rgba(16, 185, 129, .1);
+    border: 1px solid rgba(52, 211, 153, .4);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .auth-switch:hover,
+  .auth-switch:focus-visible {
+    color: #fff;
+    background: rgba(16, 185, 129, .22);
+    outline: 2px solid rgba(52, 211, 153, .65);
+    outline-offset: 2px;
+  }
+}
+  @media (max-width: 700px) {
+    .auth-container {
+      overflow: hidden;
+      transition: height 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    body .auth-container > .form-box {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: auto !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      padding: 24px 20px;
+      overflow: visible;
+      display: flex !important;
+      transform: translateX(28px) !important;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.3s ease !important;
+      will-change: transform, opacity;
+    }
+
+    body .auth-container .sign-in-box {
+      transform: translateX(0) !important;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    body .auth-container .sign-up-box {
+      padding-top: 24px;
+    }
+
+    body .auth-container.right-panel-active .sign-in-box {
+      transform: translateX(-28px) !important;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    body .auth-container.right-panel-active .sign-up-box {
+      transform: translateX(0) !important;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .auth-switch {
+      display: block !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .auth-container,
+      body .auth-container > .form-box {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  }
   </style>
 </head>
 <body>
@@ -412,6 +713,7 @@
           <button type="button" class="social-btn">🐙</button>
           <button type="button" class="social-btn">🍏</button>
         </div>
+        <button type="button" class="auth-switch" data-auth-mode="signup">Chưa có tài khoản? Đăng ký ngay</button>
       </form>
     </div>
 
@@ -479,6 +781,7 @@
           <span>Đăng ký tài khoản</span>
           <span>→</span>
         </button>
+        <button type="button" class="auth-switch" data-auth-mode="signin">Đã có tài khoản? Đăng nhập</button>
         
       </form>
     </div>
@@ -496,7 +799,7 @@
               Đã sở hữu tài khoản? Đăng nhập để tiếp tục quản lý lịch trực ban và dữ liệu.
             </p>
             <div style="margin-top: 24px;">
-              <button type="button" class="btn-slide-white" id="toSignInBtn">
+              <button type="button" class="btn-slide-white" id="toSignInBtn" data-auth-mode="signin">
                 <span>←</span>
                 <span>Đăng nhập ngay</span>
               </button>
@@ -514,7 +817,7 @@
               Tạo tài khoản mới ngay để nhận lịch phân công và ca trực mới nhất.
             </p>
             <div style="margin-top: 24px;">
-              <button type="button" class="btn-slide-white" id="toSignUpBtn">
+              <button type="button" class="btn-slide-white" id="toSignUpBtn" data-auth-mode="signup">
                 <span>Tạo tài khoản mới</span>
                 <span>→</span>
               </button>
@@ -530,20 +833,36 @@
 
   <script>
     const container = document.getElementById('authContainer');
-    const toSignUpBtn = document.getElementById('toSignUpBtn');
-    const toSignInBtn = document.getElementById('toSignInBtn');
 
-    toSignUpBtn.addEventListener('click', () => {
-      container.classList.add('right-panel-active');
-    });
+    function updateAuthContainerHeight() {
+      if (!container) return;
+      if (!window.matchMedia('(max-width: 700px)').matches) {
+        container.style.removeProperty('height');
+        return;
+      }
 
-    toSignInBtn.addEventListener('click', () => {
-      container.classList.remove('right-panel-active');
-    });
+      const activeForm = container.classList.contains('right-panel-active')
+        ? container.querySelector('.sign-up-box')
+        : container.querySelector('.sign-in-box');
+      if (activeForm) {
+        container.style.setProperty('height', `${activeForm.scrollHeight + 2}px`, 'important');
+      }
+    }
 
     if (window.location.pathname.includes('sign-up') || window.location.pathname.includes('sign_up')) {
       container.classList.add('right-panel-active');
     }
+
+    document.querySelectorAll('[data-auth-mode]').forEach(button => {
+      button.addEventListener('click', () => {
+        container.classList.toggle('right-panel-active', button.dataset.authMode === 'signup');
+        updateAuthContainerHeight();
+      });
+    });
+
+    window.addEventListener('load', updateAuthContainerHeight);
+    window.addEventListener('resize', updateAuthContainerHeight);
+    requestAnimationFrame(updateAuthContainerHeight);
   </script>
 </body>
 </html>

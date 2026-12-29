@@ -119,10 +119,10 @@ class ScheduleAgent:
         accepted_regs = {}
         for r in (self.registrations or []):
             is_acc = r.get("is_accepted")
-            if is_acc is True or is_acc == 1 or str(is_acc).lower() == "true":
+            if is_acc == True or is_acc == 1 or str(is_acc).lower() == "true":
                 u_id = r.get("user_id")
                 if u_id is not None:
-                    days = r.get("selected_days", []) or []
+                    days = r.get("selected_days_numeric") or r.get("selected_days", []) or [] #Prefer numeric days off,định dạng phía client là [T2,T3,T4],numeric sẽ dạng [3,4]
                     norm_days = [int(d) for d in days if str(d).isdigit()]
                     accepted_regs[u_id] = norm_days
                     accepted_regs[str(u_id)] = norm_days
@@ -176,7 +176,11 @@ class ScheduleAgent:
                 max_allowed = 7 - allowed_off
                 upper_bound = min(max_available_days, max_allowed)
 
-            u_days = model.NewIntVar(0, max(0, upper_bound), f"u_days_{uid}")
+            # u_days = model.NewIntVar(0, max(0, upper_bound), f"u_days_{uid}")
+            # model.Add(u_days == sum(x[(uid, d)] for d in range(n_days)))
+            # user_total_days[uid] = u_days
+            print("-------------??", upper_bound)
+            u_days = model.NewIntVar(0,upper_bound, f"u_days_{uid}")
             model.Add(u_days == sum(x[(uid, d)] for d in range(n_days)))
             user_total_days[uid] = u_days
 
@@ -194,7 +198,7 @@ class ScheduleAgent:
             is_weekend = daynum in (DayOfWeek.SATURDAY.value, DayOfWeek.SUNDAY.value)
             
             # FIXED: Cap target_min by actual available pool size so 1 user doesn't trigger impossible targets
-            target_min = min(self.NumOfUsersPerDay, 2, actual_pool_size) if is_weekend else min(1, actual_pool_size)
+            target_min = min(self.NumOfUsersPerDay, 3, actual_pool_size) if is_weekend else min(1, actual_pool_size)
             
             under_staff = model.NewIntVar(0, self.NumOfUsersPerDay, f"under_staff_{d}")
             model.Add(under_staff >= target_min - daily_total)
@@ -210,7 +214,8 @@ class ScheduleAgent:
             
             fairness_spread = model.NewIntVar(0, 7, "fairness_spread")
             model.Add(fairness_spread == max_load - min_load)
-            FAIRNESS_PENALTY = 400
+            # FAIRNESS_PENALTY = 400
+            FAIRNESS_PENALTY = 0
             penalty_terms.append(FAIRNESS_PENALTY * fairness_spread)
 
         # 6. Objective (FIXED: Stable weights, removed random.random() to ensure deterministic scheduling)
@@ -441,44 +446,37 @@ def convert_numeric_to_day(day_num: int) -> str:
 if __name__ == "__main__":
     # Quick local example (run after installing ortools or will fall back to greedy)
     users = [
-        UserData(name="Vinh", email="a@example.com", userID=1, 
-                 unavailable_days=[DayOfWeek.MONDAY.value, DayOfWeek.WEDNESDAY.value,DayOfWeek.FRIDAY.value,DayOfWeek.SATURDAY.value], 
-                 max_days_per_week=3),
-        
-        UserData(name="Nhan", email="b@example.com", userID=2,
-                 unavailable_days=[DayOfWeek.WEDNESDAY.value, DayOfWeek.FRIDAY.value, DayOfWeek.SATURDAY.value,DayOfWeek.SUNDAY.value]
-                 , max_days_per_week=3),
-        
-        UserData(name="Nam", email="c@example.com", userID=3,
-                 unavailable_days=[DayOfWeek.MONDAY.value,DayOfWeek.SUNDAY.value],
-                 max_days_per_week=1),
-        
-        UserData(name="Son", email="d@example.com", userID=4,
-                 unavailable_days=[ DayOfWeek.TUESDAY.value, DayOfWeek.MONDAY.value, DayOfWeek.THURSDAY.value, DayOfWeek.SATURDAY.value],
-                 max_days_per_week=3),
-        
-        UserData(name="Huy", email="e@example.com", userID=5,
-                 unavailable_days=[],
-                 max_days_per_week=2),
-        
-        UserData(name="Giang", email="f@example.com", userID=6,
-                 unavailable_days=[],
-                 max_days_per_week=2),
-        
-        UserData(name="Khoa", email="g@example.com", userID=7,
-                 unavailable_days=[DayOfWeek.MONDAY.value],
-                 max_days_per_week=1),
-        
-        UserData(name="Khuong", email="k@example.com", userID=8,
-                 unavailable_days=[DayOfWeek.SATURDAY.value,DayOfWeek.SUNDAY.value],
-                 max_days_per_week=2),
+        User(1, {"email": "a@example.com", "full_name": "Vinh", "allowed_off_days": 4}),
+        User(2, {"email": "b@example.com", "full_name": "Nhan", "allowed_off_days": 3}),
+        User(3, {"email": "c@example.com", "full_name": "Nam", "allowed_off_days": 6}),
+        User(4, {"email": "d@example.com", "full_name": "Son", "allowed_off_days": 4}),
+        User(5, {"email": "e@example.com", "full_name": "Huy", "allowed_off_days": 5}),
+        User(6, {"email": "f@example.com", "full_name": "Giang", "allowed_off_days": 5}),
+        User(7, {"email": "g@example.com", "full_name": "Khoa", "allowed_off_days": 6}),
+        User(8, {"email": "k@example.com", "full_name": "Khuong", "allowed_off_days": 5}),
+    ]
+
+    registrations = [
+        {"user_id": 1, "is_accepted": True, "selected_days": [2, 4, 5, 7]},
+        {"user_id": 2, "is_accepted": True, "selected_days": [1, 3, 6]},
+        {"user_id": 3, "is_accepted": True, "selected_days": []},
+        {"user_id": 4, "is_accepted": True, "selected_days": [1, 5, 6, 7]},
+        {"user_id": 5, "is_accepted": True, "selected_days": []},
+        {"user_id": 6, "is_accepted": True, "selected_days": []},
+        {"user_id": 7, "is_accepted": True, "selected_days": [1]},
+        {"user_id": 8, "is_accepted": True, "selected_days": []},
     ]
     
-    # last week scheduled user IDs for weekend days
-    last_week = {}
-    agent = ScheduleAgent(users, NumOfSchedDays=7, NumOfUsersPerDay=3, last_week_schedule=last_week)
-    sched = agent.create_schedule()
-    for day, us in sched.items():
+    agent = ScheduleAgent(
+        users,
+        registrations,
+        NumOfSchedDays=7,
+        NumOfUsersPerDay=3,
+    )
+    schedule = agent.generate_schedule()
+
+    schedule_rows = []
+    for day in range(1, 8):
         day_name = convert_numeric_to_day(day)
         print(day_name, [u.name for u in us])
     # write to excel

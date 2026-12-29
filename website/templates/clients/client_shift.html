@@ -592,6 +592,12 @@
 
 {% block content %}
 <div class="schedule-container">
+
+        <div id="schedule-config"
+         data-can-register="{{ 'true' if can_register else 'false' }}"
+         data-max-off-days="{{ allowed_off_days }}"
+         data-register-url="{{ url_for('client_views.register_schedule') }}"
+         hidden></div>
     <div class="header-action">
         <div class="header-title-group">
             <h1>Lịch Đăng Ký Tuần</h1>

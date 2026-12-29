@@ -29,6 +29,14 @@
         overflow: hidden;
         box-shadow: 0 2px 4px rgba(0,0,0,0.08);
     }
+    .history-table-scroll {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
     .history-table th {
         background-color: #f8f9fa;
         color: #4e73df;
@@ -78,6 +86,17 @@
         background-color: #e0e7ff;
         color: #4338ca;
     }
+
+    @media (max-width: 768px) {
+        .admin-history-wrapper {
+            padding: 16px 12px;
+        }
+
+        .history-table {
+            min-width: 720px;
+            box-shadow: none;
+        }
+    }
 </style>
 
 <div class="admin-history-wrapper">
@@ -98,6 +117,7 @@
         </div>
     </div>
 
+    <div class="history-table-scroll" role="region" aria-label="Bảng trạng thái trực, vuốt ngang để xem đủ cột" tabindex="0">
     <table class="history-table">
         <thead>
             <tr>
@@ -236,6 +256,7 @@
             {% endif %}
         </tbody>
     </table>
+    </div>
 
 </div>
 {% endblock %}

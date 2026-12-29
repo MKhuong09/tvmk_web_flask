@@ -372,6 +372,70 @@
         cursor: not-allowed;
     }
 
+    .schedule-layout-controls {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        margin: 0 0 16px;
+    }
+
+    .schedule-layout-label { color: #64748b; font-size: .82rem; font-weight: 600; }
+
+    .schedule-layout-switch {
+        display: inline-flex;
+        gap: 4px;
+        padding: 4px;
+        background: #e9eef6;
+        border: 1px solid #d8e1ed;
+        border-radius: 11px;
+    }
+
+    .schedule-layout-switch button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 7px 12px;
+        color: #475569;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        font-size: .84rem;
+        font-weight: 650;
+        cursor: pointer;
+        transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
+    }
+
+    .schedule-layout-switch button:hover { background: #fff; color: #1749d8; }
+    .schedule-layout-switch button.active {
+        color: #1749d8;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, .12);
+    }
+
+    .schedule-board.schedule-layout-horizontal {
+        flex-direction: row !important;
+        align-items: stretch;
+        overflow-x: auto;
+        padding-bottom: 6px;
+    }
+    .schedule-board.schedule-layout-horizontal .day-card {
+        flex: 1 0 180px;
+        min-width: 180px;
+        width: auto;
+    }
+    .schedule-board.schedule-layout-vertical {
+        flex-direction: column !important;
+        overflow-x: visible;
+    }
+    .schedule-board.schedule-layout-vertical .day-card {
+        flex: 0 0 auto;
+        width: 100%;
+        min-width: 0;
+    }
+
     /* Header */
     .day-head {
         display: flex;
@@ -639,6 +703,95 @@
 
     /* Mobile: xếp dọc, full width */
     @media (max-width: 768px) {
+        .page-header-container {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+
+        .page-header-container > .d-flex {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 6px !important;
+            min-width: 0;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            line-height: 1.2;
+            white-space: nowrap !important;
+        }
+
+        .page-subtitle {
+            display: block;
+            line-height: 1.45;
+        }
+
+        .btn-auth-email {
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .schedule-dashboard-card {
+            padding: 16px 12px;
+        }
+
+        .week-header {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 10px;
+        }
+
+        .week-header > .week-title {
+            display: flex !important;
+            flex-wrap: wrap;
+            align-items: flex-start !important;
+            gap: 8px !important;
+            width: 100%;
+        }
+
+        .week-header > .week-title > .week-title-text {
+            display: block;
+            flex: 1 1 100% !important;
+            min-width: 0;
+            line-height: 1.3;
+            overflow-wrap: normal;
+        }
+
+        .schedule-layout-controls {
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .schedule-layout-switch button { min-width: 76px; min-height: 40px; }
+
+        .week-regen-btn {
+            width: 100%;
+        }
+
+        .dashboard-metrics-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .chart-panel {
+            min-width: 0;
+            padding: 16px;
+        }
+
+        .chart-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .chart-title-group {
+            min-width: 0;
+        }
+
+        .chart-title-group h3 {
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
         .schedule-board {
             flex-direction: column;
             overflow-x: visible;
@@ -853,6 +1006,13 @@
     .btn-secondary:hover {
         background-color: #d0d0d0;
     }
+        /* Prevent day-off status badge overflow - chien123plm */
+    .staff-status > .badge:has(> span.text-danger) {
+        max-width: 100%;
+        min-width: 0;
+        flex-wrap: wrap;
+        row-gap: 3px;
+    }
 </style>
 
 <!-- TIÊU ĐỀ TRANG VÀ NÚT TẠO LỊCH -->
@@ -883,12 +1043,24 @@
         </div>
     </div>
 
+    <div class="schedule-layout-controls" role="group" aria-label="Chọn cách hiển thị các ngày trong lịch">
+        <span class="schedule-layout-label">Kiểu hiển thị</span>
+        <div class="schedule-layout-switch">
+            <button type="button" data-schedule-layout="vertical" aria-pressed="false">
+                <i class="mdi mdi-view-agenda-outline" aria-hidden="true"></i> Dọc
+            </button>
+            <button type="button" data-schedule-layout="horizontal" aria-pressed="false">
+                <i class="mdi mdi-view-carousel-outline" aria-hidden="true"></i> Ngang
+            </button>
+        </div>
+    </div>
+
     <!-- ===== TUẦN HIỆN TẠI ===== -->
     <div class="week-schedule-block week-current mb-4">
         <div class="week-header d-flex justify-content-between align-items-center mb-3">
             <h3 class="week-title h5 m-0 fw-bold d-flex align-items-center gap-2">
                 <span class="badge week-badge bg-primary">
-                    Tuần {{ current_schedule.week }} Năm {{ current_schedule.year if current_schedule else 0 }}
+                    Tuần {{ current_schedule.week }} Năm {{ current_schedule.year if current_schedule else 0 }} ({{ current_schedule.start_date.strftime('%d/%m') if current_schedule else '??' }} - {{ current_schedule.end_date.strftime('%d/%m') if current_schedule else '??' }})
                 </span>
                 <span class="week-title-text">Lịch Trực Tuần Hiện Tại</span>
             </h3>
@@ -918,7 +1090,7 @@
         <div class="week-header d-flex justify-content-between align-items-center mb-3">
             <h3 class="week-title h5 m-0 fw-bold d-flex align-items-center gap-2">
                 <span class="badge week-badge bg-secondary">
-                    Tuần {{ next_schedule.week }} Năm {{ next_schedule.year if next_schedule else 0 }}
+                    Tuần {{ next_schedule.week }} Năm {{ next_schedule.year if next_schedule else 0 }} ({{ next_schedule.start_date.strftime('%d/%m') if next_schedule else '??' }} - {{ next_schedule.end_date.strftime('%d/%m') if next_schedule else '??' }})
                 </span>
                 <span class="week-title-text">Lịch Trực Tuần Tiếp Theo</span>
             </h3>
@@ -1259,7 +1431,7 @@
 
         // Khởi tạo Biểu đồ Cột (Bar Chart)
         const barCtx = document.getElementById('shiftsBarChart');
-        if (barCtx) {
+        if (barCtx && !Chart.getChart(barCtx)) {
             new Chart(barCtx, {
                 type: 'bar',
                 data: {
@@ -1281,7 +1453,7 @@
 
         // Khởi tạo Biểu đồ Tròn (Donut Chart)
         const pieCtx = document.getElementById('registrationPieChart');
-        if (pieCtx) {
+        if (pieCtx && !Chart.getChart(pieCtx)) {
             // Lấy dữ liệu Jinja2 truyền vào an toàn
             const registeredVal = Number("{{ registered if registered is defined else 32 }}") || 32;
             const notRegisteredVal = Number("{{ not_registered if not_registered is defined else 6 }}") || 6;
@@ -1545,7 +1717,7 @@
 
     // 2. KHỞI TẠO BIỂU ĐỒ CỘT (SHIFTS BAR CHART)
     const barCtx = document.getElementById('shiftsBarChart');
-    if (barCtx) {
+    if (barCtx && !Chart.getChart(barCtx)) {
         new Chart(barCtx, {
             type: 'bar',
             data: {
@@ -1608,7 +1780,7 @@
     const notRegValue = Number("{{ unregistered_count if unregistered_count is defined and unregistered_count else 0 }}");
 
     const pieCtx = document.getElementById('registrationPieChart');
-    if (pieCtx) {
+    if (pieCtx && !Chart.getChart(pieCtx)) {
         new Chart(pieCtx, {
             type: 'doughnut',
             data: {
@@ -2658,5 +2830,32 @@
         updateGenerateSelectedUserCount();
     }
 
+</script>
+<script>
+    (function () {
+        const boards = ['scheduleBoardCurrent', 'scheduleBoardNext']
+            .map(id => document.getElementById(id))
+            .filter(Boolean);
+        const buttons = document.querySelectorAll('[data-schedule-layout]');
+        if (!boards.length || !buttons.length) return;
+
+        function setScheduleLayout(layout) {
+            boards.forEach(board => {
+                board.classList.toggle('schedule-layout-horizontal', layout === 'horizontal');
+                board.classList.toggle('schedule-layout-vertical', layout === 'vertical');
+            });
+            buttons.forEach(button => {
+                const isActive = button.dataset.scheduleLayout === layout;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-pressed', String(isActive));
+            });
+        }
+
+        buttons.forEach(button => {
+            button.addEventListener('click', () => setScheduleLayout(button.dataset.scheduleLayout));
+        });
+
+        setScheduleLayout(window.matchMedia('(max-width: 768px)').matches ? 'vertical' : 'horizontal');
+    })();
 </script>
 {% endblock %}

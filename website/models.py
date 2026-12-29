@@ -113,6 +113,7 @@ class Registration:
   def __init__(self, reg_id, data):
     self.id = reg_id
     self.selected_days = data.get("selected_days", [])
+    self.selected_days_numeric = data.get("selected_days_numeric", [])
     self.session = data.get("session")
     self.week_number = data.get("week_number")
     self.week = data.get("week")
@@ -127,6 +128,7 @@ class Registration:
     return {
         "id": self.id,
         "selected_days": self.selected_days,
+        "selected_days_numeric": self.selected_days_numeric,
         "session": self.session,
         "week_number": self.week_number,
         "week": self.week,
@@ -263,8 +265,44 @@ class Schedule:
     all_role_2_users = [u for u in all_users if int(u.role_id) == 2]
     
     registrations = Registration.get_current_week()
-    
-    agent = ScheduleAgent(all_role_2_users, registrations, NumOfSchedDays=7, NumOfUsersPerDay=2)
+    # registrations for the target week,without duplicates
+    if is_next_week:
+      registrations = Registration.get_year_week(year, week)
+
+
+    legacy_docs = (
+    db.collection("registrations")
+    .where("week_year", "==", year)
+    .where("week_number", "==", week)
+    .stream()
+)
+
+    existing_ids = {reg["id"] for reg in registrations}
+
+    for doc in legacy_docs:
+      if doc.id not in existing_ids:
+        reg = doc.to_dict() or {}
+        reg["id"] = doc.id
+        registrations.append(reg)
+        existing_ids.add(doc.id)
+
+      # Chuyển ngày nghỉ cũ sang số
+    day_map = {
+        "T2": 1, "T3": 2, "T4": 3,
+        "T5": 4, "T6": 5, "T7": 6, "CN": 7
+      }
+
+    for reg in registrations:
+        if not reg.get("selected_days_numeric"):
+          raw = reg.get("selected_days", "")
+          days = raw.split(",") if isinstance(raw, str) else raw
+
+          reg["selected_days_numeric"] = [
+            day_map[d.strip().upper()]
+            for d in (days or [])
+            if isinstance(d, str) and d.strip().upper() in day_map
+        ]
+    agent = ScheduleAgent(all_role_2_users, registrations, NumOfSchedDays=7, NumOfUsersPerDay=3)
     daily_schedule = agent.generate_schedule()  # Calls solver method below
 
     if not daily_schedule:
@@ -279,8 +317,7 @@ class Schedule:
             user.id if isinstance(user, User) else user
             for user in day_users
         ]
-
-    # 4. Save to Firestore
+     # 4.Save to Firestore
     doc_ref = db.collection("schedules").document()
     schedule_data = {
       "year": year,
@@ -308,8 +345,42 @@ class Schedule:
       ]
       
       registrations = Registration.get_current_week()
-      
-      agent = ScheduleAgent(all_role_2_users, registrations, NumOfSchedDays=7, NumOfUsersPerDay=2)
+      registrations = Registration.get_year_week(year, week)
+
+            # Bổ sung hỗ trợ dữ liệu đăng ký cũ
+      legacy_docs = (
+          db.collection("registrations")
+          .where("week_year", "==", year)
+          .where("week_number", "==", week)
+          .stream()
+      )
+
+      existing_ids = {reg["id"] for reg in registrations}
+
+      for doc in legacy_docs:
+          if doc.id not in existing_ids:
+              reg = doc.to_dict() or {}
+              reg["id"] = doc.id
+              registrations.append(reg)
+              existing_ids.add(doc.id)
+
+      # Chuẩn hóa ngày nghỉ trước khi tạo lại lịch
+      day_map = {
+          "T2": 1, "T3": 2, "T4": 3,
+          "T5": 4, "T6": 5, "T7": 6, "CN": 7
+      }
+
+      for reg in registrations:
+          if not reg.get("selected_days_numeric"):
+              raw = reg.get("selected_days", "")
+              days = raw.split(",") if isinstance(raw, str) else raw
+
+              reg["selected_days_numeric"] = [
+                  day_map[d.strip().upper()]
+                  for d in (days or [])
+                  if isinstance(d, str) and d.strip().upper() in day_map
+              ] 
+      agent = ScheduleAgent(all_role_2_users, registrations, NumOfSchedDays=7, NumOfUsersPerDay=3)
       daily_schedule = agent.generate_schedule()  # Calls solver method below
 
       if not daily_schedule:
@@ -347,7 +418,7 @@ class Schedule:
           "week": week,
           "status": "Published",
           "daily_schedule": serialized_daily_schedule,
-          "updated_at": datetime.now(timezone.utc)
+          "updated_at": datetime.now(timezone.utc),
       }
 
       if doc_ref:

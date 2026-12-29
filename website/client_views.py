@@ -5,7 +5,7 @@ from google.cloud.firestore import Query  # Import trực tiếp Query từ goog
 from typing import Any, cast
 from google.cloud.firestore_v1.client import Client as FirestoreClient
 from google.cloud.firestore_v1.base_query import FieldFilter
-
+from collections import Counter
 
 from firebase_admin import firestore
 from website.utils import send_mail_based_on_admin_config
@@ -15,107 +15,135 @@ client_views = Blueprint("client_views", __name__)
 
 def get_db() -> FirestoreClient:
     return cast(FirestoreClient, firestore.client())
-
 @client_views.route("/")
 @login_required
 def home():
-    vietnam_tz = pytz.timezone("Asia/Ho_Chi_Minh")
-    current_week = datetime.now(vietnam_tz).isocalendar()[1]
-
     db = get_db()
+    week_offset = request.args.get("offset", default=0, type=int)
+    now = datetime.now(pytz.timezone("Asia/Ho_Chi_Minh"))
+    target_date = now + timedelta(weeks=week_offset)
+    target_year, target_week, _ = target_date.isocalendar()
     all_days_in_week = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+
+    day_codes = {
+        "monday": "T2",
+        "tuesday": "T3",
+        "wednesday": "T4",
+        "thursday": "T5",
+        "friday": "T6",
+        "saturday": "T7",
+        "sunday": "CN",
+    }
+
     schedule_by_day = {day: [] for day in all_days_in_week}
+    schedule_week_label = "Chưa có lịch trực được tạo"
 
-    conf_ref = (
-        db.collection("statuses")
-        .where(filter=FieldFilter("name", "==", "Đã xác nhận"))
-        .limit(1)
-        .stream()
+    # Lấy các lịch admin đã tạo và đang ở trạng thái Published
+    schedule_docs = list(
+    db.collection("schedules")
+    .where(filter=FieldFilter("year", "==", target_year))
+    .where(filter=FieldFilter("week", "==", target_week))
+    .where(filter=FieldFilter("status", "==", "Published"))
+    .limit(1)
+    .stream()
+)
+
+    schedule_data = schedule_docs[0].to_dict() or {} if schedule_docs else {}
+    schedule_week_label = (
+        f"Lịch trực tuần {target_week}/{target_year}({(target_date - timedelta(days=target_date.weekday())).strftime('%d/%m')} - {(target_date + timedelta(days=6 - target_date.weekday())).strftime('%d/%m')})"
+        if schedule_data
+        else "Chưa có lịch trực được tạo"
     )
-    conf_list = list(conf_ref)
 
-    registrations = []
-    if conf_list:
-        approved_status_id = conf_list[0].id
-        regs_stream = (
-            db.collection("registrations")
-            .where(filter=FieldFilter("week_number", "==", current_week))
-            .where(filter=FieldFilter("status_id", "==", approved_status_id))
-            .stream()
-        )
-        registrations = [doc.to_dict() or {} for doc in regs_stream]
+    user_cache = {}
 
-    for reg in registrations:
-        user_id = reg.get("user_id")
-        if not user_id:
-            continue
+    for schedule_day, user_ids in (
+            schedule_data.get("daily_schedule") or {}
+        ).items():
+            day_code = day_codes.get(str(schedule_day).lower())
 
-        u_doc = cast(
-            Any,
-            db.collection("users").document(str(user_id)).get(),
-        )
-        if not u_doc.exists:
-            continue
+            if not day_code or not isinstance(user_ids, list):
+                continue
 
-        user_info = u_doc.to_dict() or {}
-        user_name = user_info.get(
-            "user_name",
-            user_info.get("username", "Thành viên"),
-        )
-        raw_off_days = reg.get("selected_days")
+            for user_id in user_ids:
+                user_id = str(user_id)
 
-        off_days_list = (
-            [
-                day.strip()
-                .replace("Thứ ", "T")
-                .replace("Chủ Nhật", "CN")
-                .replace("Thứ Hai", "T2")
-                .replace("Thứ Ba", "T3")
-                .replace("Thứ Tư", "T4")
-                .replace("Thứ Năm", "T5")
-                .replace("Thứ Sáu", "T6")
-                .replace("Thứ Bảy", "T7")
-                for day in raw_off_days.split(",")
-            ]
-            if raw_off_days
-            else []
-        )
+                if user_id not in user_cache:
+                    user_doc = (
+                        db.collection("users")
+                        .document(user_id)
+                        .get()
+                    )
 
-        working_days = [
-            day for day in all_days_in_week
-            if day not in off_days_list
-        ]
+                    if user_doc.exists:
+                        user_cache[user_id] = user_doc.to_dict() or {}
+                    else:
+                        user_cache[user_id] = {}
 
-        for day in working_days:
-            if day in schedule_by_day and user_name not in schedule_by_day[day]:
-                schedule_by_day[day].append(user_name)
+                user_info = user_cache[user_id]
+                user_name = (
+                    user_info.get("full_name")
+                    or user_info.get("user_name")
+                    or user_info.get("username")
+                    or "Thành viên"
+                )
 
-    # Dữ liệu mẫu khi tuần hiện tại chưa có lịch
-    if not any(schedule_by_day.values()):
-        schedule_by_day = {
-            "T2": ["Nguyễn Văn An", "Trần Văn Bình"],
-            "T3": ["Lê Văn Cường"],
-            "T4": ["Phạm Văn Dũng", "Hoàng Văn Em", "Đỗ Văn Phong"],
-            "T5": ["Vũ Văn Giang"],
-            "T6": ["Bùi Văn Hải", "Ngô Văn Hùng"],
-            "T7": ["Dương Văn Khải"],
-            "CN": ["Lý Văn Long", "Hồ Văn Minh"],
-        }
+                if user_name not in schedule_by_day[day_code]:
+                    schedule_by_day[day_code].append(user_name)
 
     unique_users_in_week = {
         name
         for day_list in schedule_by_day.values()
         for name in day_list
     }
+    name_parts = {
+        name: name.split() or ["Thành viên"]
+        for name in unique_users_in_week
+    }
 
+    # Đếm số người trùng tên trong tuần
+    name_counts = Counter(
+        parts[-1].casefold()
+        for parts in name_parts.values()
+    )
+
+    display_names = {}
+
+    for name, parts in name_parts.items():
+        if name.strip() == "Thành viên" or not name.strip():
+            display_names[name] = "Thành viên"
+            continue
+
+        first_name = parts[-1]
+        family_name = parts[0]
+
+        if name_counts[first_name.casefold()] > 1 and len(parts) > 1:
+            display_names[name] = f"{family_name} {first_name}"
+        else:
+            display_names[name] = first_name
+
+    # Nếu trùng cả họ và tên thì giữ họ tên đầy đủ
+    duplicate_counts = Counter(
+        value.casefold() for value in display_names.values()
+    )
+
+    for name, value in display_names.items():
+        if duplicate_counts[value.casefold()] > 1:
+            display_names[name] = name
+
+    # Cập nhật tên hiển thị trên giao diện
+    schedule_by_day = {
+        day: [display_names[name] for name in names]
+        for day, names in schedule_by_day.items()
+    }
     return render_template(
         "clients/client_home.html",
         user=current_user,
         schedule_by_day=schedule_by_day,
         total_personnel=len(unique_users_in_week),
+        schedule_week_label=schedule_week_label,
+        week_offset=week_offset,
     )
-
-
 @client_views.route("/shift")
 @login_required
 def client_shift():
@@ -598,12 +626,21 @@ def register_schedule():
 
         db.collection("registrations").add({
             "selected_days": ",".join(normalized_days),
+            #Convert selected days off into numbers from 1 to 7.
+            "selected_days_numeric": [
+                all_days.index(day) + 1 for day in normalized_days
+            ],
             "session": "Cả tuần",
+            #dùng cho việc tương thích với dữ liệu cũ,có thể bỏ nếu cập nhật lại truy vấn đang dùng(models.py,)
             "week_year": target_year,
             "week_number": target_week,
+            #dùng theo models.py vì không muốn thay đổi quá nhiều code cũ
+            "year": target_year,
+            "week": target_week,
             "created_at": current_date,
             "user_id": current_user.id,
             "status_id": pending_status_id,
+            "is_accepted": False,
         })
 
         return jsonify({
@@ -802,6 +839,14 @@ def edit_shift(id: str):
                 days_list.append(day_val)
 
         selected_days_str = ", ".join(days_list) if days_list else ""
+        all_days = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+
+        # Synchronize numeric days off when editing a registration.
+        selected_days_numeric = [
+            all_days.index(day.strip().upper()) + 1
+            for day in days_list
+            if day.strip().upper() in all_days
+        ]
         session_val = request.form.get("session", "Cả tuần")
 
         current_status_name = ""
@@ -835,6 +880,8 @@ def edit_shift(id: str):
 
             reg_ref.update({
                 "selected_days": selected_days_str,
+                "selected_days_numeric": selected_days_numeric,
+                "is_accepted": False,
                 "session": session_val,
                 "status_id": pending_status_id,
                 "has_pending_change": False,
