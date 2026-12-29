@@ -545,6 +545,41 @@
 .schedule-card.is-horizontal .day-column-content::before {
     display: none;
 }
+/* Cảnh báo lịch trực dự kiến - chien123plm */
+.schedule-preview-warning {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 5px solid #f59e0b;
+    border-radius: 12px;
+    color: #92400e;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.schedule-preview-warning i {
+    color: #f59e0b;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.schedule-preview-warning strong {
+    display: block;
+    margin-bottom: 3px;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .schedule-preview-warning {
+        padding: 12px;
+        font-size: 13px;
+        align-items: flex-start;
+    }
+}
 </style>
 {% endblock %}
 
@@ -593,6 +628,19 @@
     </div>
 
     <!-- LỊCH GỘP CHUNG 1 NGÀY -->
+     {% if week_offset > 0 and total_personnel|default(0) > 0 %}
+<div class="schedule-preview-warning" role="status">
+    <i class="fas fa-exclamation-triangle"></i>
+
+    <div>
+        <strong>LỊCH TRỰC DỰ KIẾN</strong>
+        <div>
+            Lịch trực tuần tới vẫn có thể được điều chỉnh.
+            Vui lòng kiểm tra lại khi bắt đầu tuần mới.
+        </div>
+    </div>
+</div>
+{% endif %}
     <div class="schedule-card">
         <div class="schedule-view-toggle" role="group" aria-label="Chọn cách xem lịch">
     <button

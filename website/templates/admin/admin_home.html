@@ -1006,6 +1006,13 @@
     .btn-secondary:hover {
         background-color: #d0d0d0;
     }
+        /* Prevent day-off status badge overflow - chien123plm */
+    .staff-status > .badge:has(> span.text-danger) {
+        max-width: 100%;
+        min-width: 0;
+        flex-wrap: wrap;
+        row-gap: 3px;
+    }
 </style>
 
 <!-- TIÊU ĐỀ TRANG VÀ NÚT TẠO LỊCH -->
